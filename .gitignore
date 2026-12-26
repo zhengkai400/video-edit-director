@@ -30,3 +30,4 @@ __pycache__/
 .DS_Store
 !examples/departure.mp4
 !examples/golden-wake.mp4
+!examples/straight-cut.mp4

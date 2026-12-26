@@ -20,9 +20,18 @@ The finished MP4 and GIF are demonstration media, not MIT-licensed stock footage
 
 ## G01 · 金色航迹
 
-[左右对比 MP4](golden-wake.mp4) 与 [同帧预览图](../docs/golden-wake.jpg) 用于演示剪辑，**不适用代码的 MIT 许可**。原始镜头和独立拟音未打包，不能将演示文件作为素材库重新分发。
+[左右对比 MP4](golden-wake.mp4)、[小窗动图](../docs/golden-wake.gif) 与 [同帧预览图](../docs/golden-wake.jpg) 用于演示剪辑，**不适用代码的 MIT 许可**。原始镜头和独立拟音未打包，不能将演示文件作为素材库重新分发。
 
 - 镜头：[Mixkit · Small boat in a great heavenly place](https://mixkit.co/free-stock-video/small-boat-in-a-great-heavenly-place-4997/)，作品页标注 [Mixkit Stock Video Free License](https://mixkit.co/license/#videoFree)。取实测 3840×2160、24000/1001 fps、无音轨版本的 8–12 秒。自行准备 `media/boat-4k.mp4` 后可用 [示例配置](multiply.json) 复现画面，脚本不会联网下载。
 - 参考悦悦学剪辑演示的同帧正片叠底思路，未使用教程录屏和音轨。这里另设计 `golden` 冷暖分色曲线，强度 0.95。两路同一竖幅取景（`crop_x: 0.39`），左未调色，右为金色调。并排 2160×1920，30 fps，4 秒。预览图取自 2 秒处。系统黑体 STHeiti Medium 仅用于角标，字体文件不随包分发。
 - 声音：OpenAI Sound 生成的湖面和远处船声拟音，做低频清理、增益和淡入淡出。没有配乐，非现场收音。示例配置默认保留自备素材的原声。
 - MP4 SHA-256：`172f17e5cd9019bd5de2cdece3e021955996defbfd924c6cb67b4e497e7cf936`。
+
+## C01 · 从山到湖
+
+[4 秒有声 MP4](straight-cut.mp4) · [小窗动图](../docs/straight-cut.gif) · [可复现的剪点配置](straight-cut.json)
+
+- 仅取本仓库已发布的《出发》2.6–4.0 秒和《金色航迹》1.4–4.0 秒。沿用原有画面和拟音，来源、许可见上方两节。样片和动图均不属于代码的 MIT 许可。
+- C01 在 1.4 秒直接切换，不额外加转场、标题或调色。手写开场和左右对比均来自输入文件。第二段按横屏居中裁切，MP4 为 1920×1080、30 fps。
+- 首页三个小窗统一为 320×240 的无声循环预览。D01 从「出发」写完时开始循环；G01 保留左右同帧对比；C01 下方的播放位置与剪点仅作示意，不写入成片。
+- MP4 SHA-256：`45afc53b14726b0ef29f7c728c16b4134da88e154ecf143e2af40876c5014a86`。
