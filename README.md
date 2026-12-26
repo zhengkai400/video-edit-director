@@ -8,7 +8,7 @@
 
 ## 样片预览
 
-点击动图打开 4 秒有声 MP4。下方配置可用于自己的项目。[素材与声音来源](examples/CREDITS.md)
+点击动图查看 4 秒 MP4，点击「配置」查看参数。《出发》和《金色航迹》有声，《水壶盖跟踪》为静音实拍。[素材与声音来源](examples/CREDITS.md)
 
 <table>
 <tr>
@@ -22,6 +22,11 @@
 <a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/golden-wake.mp4"><img src="docs/golden-wake.gif" width="240" height="180" alt="金色航迹：左边原片、右边金色调，湖面行船同步对比"></a><br>
 <a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/golden-wake.mp4">金色航迹</a> · <a href="examples/multiply.json">配置</a>
 </td>
+<td width="240" align="center" valign="top">
+<strong>M01 · 移动马赛克</strong><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/mosaic.mp4"><img src="docs/mosaic.gif" width="240" height="180" alt="移动马赛克：从左到右移动水壶时，马赛克跟随壶盖"></a><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/mosaic.mp4">水壶盖跟踪</a> · <a href="examples/mosaic.json">配置</a>
+</td>
 </tr>
 </table>
 
@@ -31,8 +36,9 @@
 | --- | --- | --- |
 | **D01** `doodle` | 手写「出发」，笔画露出镜头，再铺满画面、升起片名 | 有声轨 MP4 + 透明 ProRes 4444 MOV |
 | **G01** `multiply` | 自然叠底或金色冷暖调色，适合偏灰的外景。左为原片，右为调色后 | 纯调色 MP4 + 左右对比 MP4 · [调色说明](skills/edit-video/references/timeline.md#g01-正片叠底) |
+| **M01** `mosaic` | 在画面上框选物体或局部，跟随位置和大小打码；目标不限类别 | MP4 + 每帧遮罩坐标 CSV · [框选与纠偏](skills/edit-video/references/timeline.md#m01-移动马赛克) |
 
-横屏 1920×1080、竖屏 1080×1920，默认居中裁切，30 fps。支持指定本地开场音效。当前不做自动找高光、主体跟踪或语音识别。小窗为裁切预览。完整画幅及声音请看 MP4。
+横屏 1920×1080、竖屏 1080×1920，默认居中裁切，30 fps。支持指定本地开场音效。M01 跟随用户框选的区域，不自动识别物体类别、不自动找高光或识别语音。小窗为裁切预览。完整画幅及声音请看 MP4。
 
 ## 直接试用
 
@@ -66,6 +72,16 @@ python3 skills/edit-video/scripts/edit.py preview look.json --work work-look
 
 打开 `work-look/comparison.mp4` 看区别，再看 `work-look/preview.mp4` 检查整幅画面。已经偏暗的镜头先降低强度；导出时只保留调色画面，不带并排布局或角标。
 
+**给移动物体打码：** 先运行下列命令，按需调整 JSON 取段和构图后，再运行最后一行。用浏览器打开本地 `pick.html`，在画面上拖框，复制生成的数组，填入第一段的 `targets`。页面含未打码画面，请勿分享。
+
+```bash
+python3 -m pip install -r skills/edit-video/requirements-mosaic.txt
+python3 skills/edit-video/scripts/edit.py init mask.json media/travel.mp4 --style mosaic
+python3 skills/edit-video/scripts/edit.py pick mask.json --shot 1 --output pick.html
+```
+
+运行 `python3 skills/edit-video/scripts/edit.py preview mask.json --work work-mask`。逐帧检查，必要时[在指定帧重新框选](skills/edit-video/references/timeline.md#m01-移动马赛克)。[示例配置](examples/mosaic.json)中的水壶盖只是一个例子，换素材要重新选框。
+
 **剪多段素材：** 下面的例子创建项目，再按需要修改 JSON 中每段视频的 `in` 和 `out`（秒）。[完整字段](skills/edit-video/references/timeline.md)
 
 ```bash
@@ -88,6 +104,8 @@ python3 skills/edit-video/scripts/edit.py export trip.json --work work-v1 --appr
 > 请从 https://github.com/zhengkai400/video-edit-director 安装 skills/edit-video，检查 Python、FFmpeg 和 ffprobe，列出可用的剪法。不要上传我的素材。
 
 试试这样说：
+
+> 用 $edit-video 给移动的水壶盖打马赛克，不要遮住整把壶。先看四秒，如果跟丢了就停下来告诉我在哪一帧。
 
 > 用 $edit-video 剪这两条旅行视频。第一条取 2 到 7 秒，第二条取 0 到 3 秒。横屏，D01，片名改为 On the Road。保留现场声，先给我看四秒。
 

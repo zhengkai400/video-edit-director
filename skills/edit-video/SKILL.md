@@ -1,6 +1,6 @@
 ---
 name: edit-video
-description: "剪辑用户提供的本地视频：按镜头取段、拼接、保留原声，制作手写涂鸦开场和透明 MOV，或进行正片叠底调色与同帧对比。Use for local video cuts, four-second previews, reusable handwritten Vlog reveals and multiply color grading. Not for generating source footage or publishing it."
+description: "剪辑用户提供的本地视频：按镜头取段、拼接、保留原声，制作手写涂鸦开场和透明 MOV，进行正片叠底调色与同帧对比，或为框选的移动目标跟踪打码。Use for local video cuts, four-second previews, reusable handwritten Vlog reveals and multiply color grading. Not for generating source footage or publishing it."
 ---
 
 # Video Edit Director
@@ -9,6 +9,8 @@ description: "剪辑用户提供的本地视频：按镜头取段、拼接、保
 
 1. 确认用户指的是哪几段本地素材、保留顺序及横竖比。若给了参考，先对照有效画幅、剪点和声音，不把教程字幕、界面、旁白当作成片内容。没有目标素材就问，不把示范片冒充用户的素材。
 2. 对实际素材查看首尾和候选剪点，分清环境声、对白和静音。用户指定时间或顺序时优先照办；否则给出简单的镜头表，标明文件、入点、出点、声音处理。不要臆测精彩片段。直剪使用 clean；指定涂鸦时用 doodle；需要正片叠底调色时用 multiply，仅适用于 SDR BT.709。默认 natural；明确想要暖金倒影和冷色阴影时可选 golden。左右两侧构图要一致，不为夸大效果把左侧做灰。未实现的效果不要说已套用。
+   - M01 移动马赛克使用 `mosaic`，额外依赖见 requirements-mosaic.txt。用户可指明人物、物品或局部，**不要默认是车牌**。先确定每一段的取景，用 `pick 项目.json --shot 1 --output pick.html` 框选，或按已明确的目标在实际输出首帧上量取坐标。目标有歧义时让用户选框，不决定该遮谁。不要发布选框页。
+   - 检查 MP4 和同名 CSV 的逐帧遮挡，尤其转动、遮挡、交叉、出画处。若漂移，按[纠偏方法](references/timeline.md#m01-移动马赛克)补框或拆镜头，不声称自动跟踪确保隐私。
 3. 以绝对路径调用 `init <项目.json> <视频...> --style doodle --ratio 16:9`，或直接写一个新 JSON。使用 `preview <项目.json> --work <新目录>`。仅渲染开头四秒。原视频只读；不擅自上传、下载素材、换声、加音乐或覆盖已确认版本。
 4. 先静音查看实际 MP4 的裁切、剪点和转场，再以正常速度带声检查节奏；放大检查笔触、标题是否完整、画面四角有没有黑边。短片有跨镜头动作时检查接触和连续性，不能用定格或拉伸补表演。保留已确认的其它部分。技术报告不代表观感通过，不能完成的检查要说清楚。
 5. G01 同时查看 comparison.mp4（全程左原片、右调色后，两边各一幅完整画面）和 preview.mp4，检查肤色、暗部纹理和高光。提供预览链接、镜头时间表和可选的透明层或对比片，**停下来等明确确认**。用户只要四秒开场或透明层时到此结束。不要替用户确认。修改后另建目录重新预览。

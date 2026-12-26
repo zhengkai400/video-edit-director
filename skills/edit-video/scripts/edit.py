@@ -78,12 +78,15 @@ def seconds(value):
     return value
 
 
-def project(path):
+def project(path, picking=False):
     cfg = load(path)
     fields(cfg, ["style", "ratio", "title", "font", "shots", "sfx", "strength", "look"])
     if cfg.get("ratio") not in SIZES or cfg.get("style") not in STYLES:
         fail("可选 style：" + ", ".join(STYLES) + "；ratio：16:9 / 9:16。")
     grade = TECHNIQUES[cfg["style"]].grade_module
+    tracker = TECHNIQUES[cfg["style"]].tracking_module
+    if picking and not tracker:
+        fail("pick 仅用于移动马赛克。")
     if grade:
         grader = import_module(grade)
         if cfg.setdefault("look", grader.DEFAULT_LOOK) not in grader.LOOKS:
@@ -101,7 +104,8 @@ def project(path):
     sources = {}
     timing = []
     for shot in cfg["shots"]:
-        fields(shot, ["file", "in", "out", "mute", "crop_x"])
+        keys = ["file", "in", "out", "mute", "crop_x"]
+        fields(shot, keys + (["targets"] if tracker else []))
         crop_x = shot.get("crop_x", 0.5)
         if type(crop_x) not in (int, float) or not 0 <= crop_x <= 1:
             fail("crop_x 须为 0 到 1 的数值。")
@@ -112,7 +116,7 @@ def project(path):
         video = stream(meta, "video")
         if not video:
             fail(f"没有视频流：{src.name}")
-        if grade:
+        if grade or tracker:
             for tag in ("color_space", "color_transfer", "color_primaries"):
                 if video.get(tag) not in (None, "unknown", "bt709"):
                     fail(f"{src.name} 的 {tag} 非 BT.709，请先转换为 SDR BT.709。")
@@ -124,6 +128,8 @@ def project(path):
             fail(f"{src.name} 取段 {start}–{end} 秒超出范围或不足一帧，源长 {duration} 秒。")
         if type(shot.get("mute", False)) is not bool:
             fail("mute 只能是 true/false。")
+        if tracker and not picking:
+            import_module(tracker).validate(shot.get("targets"), SIZES[cfg["ratio"]], frames)
         sound = bool(stream(meta, "audio")) and not shot.get("mute")
         timing.append((src, start, frames, sound, video["width"], video["height"], crop_x))
     total = sum(row[2] for row in timing)
@@ -143,9 +149,40 @@ def project(path):
     return cfg, timing, total, digest
 
 
-def ff(args):
+def ff(args, images=None):
     cmd = [FF, "-hide_banner", "-v", "error", "-nostdin", "-xerror", "-n", *args]
-    subprocess.run(cmd, check=True)
+    if images is None:
+        subprocess.run(cmd, check=True)
+        return
+    # Only masked frames enter the encoder. No decoded source frames on disk.
+    from contextlib import closing
+    with subprocess.Popen(cmd, stdin=subprocess.PIPE) as encoder, closing(images):
+        for data in images:
+            encoder.stdin.write(data)
+        encoder.stdin.close()
+        if encoder.wait():
+            raise subprocess.CalledProcessError(encoder.returncode, cmd)
+
+
+def video_filter(size, crop_x, count, scale_options=""):
+    width, height = size
+    return (f"setpts=PTS-STARTPTS,fps={FPS},"
+            f"scale={width}:{height}:force_original_aspect_ratio=increase:force_divisible_by=2:flags=lanczos{scale_options},"
+            f"crop={width}:{height}:(iw-ow)*{crop_x}:(ih-oh)/2,setsar=1,format=yuv420p,"
+            f"trim=end_frame={count},setpts=N/({FPS}*TB)")
+
+
+def pick(args):
+    cfg, shots, _, _ = project(args.project.resolve(strict=True), picking=True)
+    if not 1 <= args.shot <= len(shots):
+        fail("镜头号从 1 开始，且不能超出镜头数。")
+    path, start, count, _, _, _, crop = shots[args.shot-1]
+    if not 0 <= args.frame < count:
+        fail("帧号从 0 开始，且不能超出当前镜头。")
+    tracker = import_module(TECHNIQUES[cfg["style"]].tracking_module)
+    vf = video_filter(SIZES[cfg["ratio"]], crop, args.frame + 1)
+    tracker.picker(tracker.decoder(FF, path, start, vf), args.output, args.frame)
+    print(args.output.resolve(), f"镜头 {args.shot} 第 {args.frame} 帧 · 内含未打码原画面，勿上传。")
 
 
 def compose(cfg, shots, length, overlay, target, comparison=None):
@@ -153,7 +190,9 @@ def compose(cfg, shots, length, overlay, target, comparison=None):
     # Untagged SDR is assumed to be BT.709. Normalize range before splitting.
     scale_options = ":out_range=tv:in_color_matrix=bt709:out_color_matrix=bt709" if grade else ""
     width, height = SIZES[cfg["ratio"]]
-    inputs, filters, pins = [], [], []
+    tracker_name = TECHNIQUES[cfg["style"]].tracking_module
+    tracker = import_module(tracker_name) if tracker_name else None
+    inputs, filters, pins, jobs = [], [], [], []
     left = length
     for i, (path, start, count, audio, _, _, crop_x) in enumerate(shots):
         if not left:
@@ -162,18 +201,27 @@ def compose(cfg, shots, length, overlay, target, comparison=None):
         left -= count
         dt = count / FPS
         inputs += ["-protocol_whitelist", "file", "-ss", str(start), "-t", f"{dt:.9f}", "-i", str(path)]
-        filters.append(
-            f"[{i}:v:0]setpts=PTS-STARTPTS,fps={FPS},"
-            f"scale={width}:{height}:force_original_aspect_ratio=increase:force_divisible_by=2:flags=lanczos{scale_options},"
-            f"crop={width}:{height}:(iw-ow)*{crop_x}:(ih-oh)/2,setsar=1,format=yuv420p,"
-            f"trim=end_frame={count},setpts=N/({FPS}*TB)[v{i}]")
+        vf = video_filter((width, height), crop_x, count, scale_options)
+        if tracker:
+            jobs.append((tracker.decoder(FF, path, start, vf), count, cfg["shots"][i]["targets"]))
+        else:
+            filters.append(f"[{i}:v:0]{vf}[v{i}]")
         audio_in = f"[{i}:a:0]aresample=48000" if audio else "anullsrc=r=48000:cl=stereo"
         filters.append(
             f"{audio_in},aformat=sample_fmts=fltp:channel_layouts=stereo,apad,"
             f"atrim=end_sample={count * (48000 // FPS)},asetpts=N/SR/TB[a{i}]")
-        pins.append(f"[v{i}][a{i}]")
+        pins.append(f"[a{i}]" if tracker else f"[v{i}][a{i}]")
     n = len(pins)
-    filters.append("".join(pins) + f"concat=n={n}:v=1:a=1[cut][live]")
+    images = None
+    if tracker:
+        filters.append("".join(pins) + f"concat=n={n}:v=0:a=1[live]")
+        inputs += ["-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{width}x{height}",
+                   "-framerate", str(FPS), "-i", "pipe:0"]
+        filters.append(f"[{n}:v:0]scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[cut]")
+        images = tracker.stream(jobs, (width, height), target.with_suffix(".csv"))
+        n += 1
+    else:
+        filters.append("".join(pins) + f"concat=n={n}:v=1:a=1[cut][live]")
     v, a = "cut", "live"
     if comparison:
         filters.append("[cut]split[before][input_grade]")
@@ -210,11 +258,11 @@ def compose(cfg, shots, length, overlay, target, comparison=None):
         args += ["-map", f"[{video}]", "-map", f"[{audio}]", "-map_metadata", "-1",
                  "-map_chapters", "-1", "-c:v", "libx264", "-crf", "16", "-preset", "fast",
                  "-r", str(FPS), "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "48000", "-b:a", "192k"]
-        if grade:
+        if grade or tracker:
             args += ["-colorspace", "bt709", "-color_primaries", "bt709",
                      "-color_trc", "bt709", "-color_range", "tv"]
         args += ["-movflags", "+faststart", str(dest)]
-    ff(args)
+    ff(args, images)
 
 
 def inspect(path, size, frames):
@@ -239,6 +287,8 @@ def verify_receipt(folder, digest, technique):
         names.append("overlay.mov")
     if technique.grade_module:
         names.append("comparison.mp4")
+    if technique.tracking_module:
+        names.append("preview.csv")
     for name in names:
         if sha(folder / name) != previous["outputs"][name]:
             fail(f"{name} 已变化，请重新预览。")
@@ -280,6 +330,8 @@ def render(args):
             comparison_size = (2 * size[0], size[1])
             inspect(comparison, comparison_size, length)
             outputs.append(comparison.name)
+        if technique.tracking_module:
+            outputs.append(Path(name).with_suffix(".csv").name)
         inspect(tmp / name, size, length)
         report = {
             "revision": digest, "style": cfg["style"], "size": list(size), "fps": FPS,
@@ -303,6 +355,8 @@ def render(args):
     print(folder / name, f"({length/FPS:.2f} s)")
     if comparison:
         print(folder / comparison.name, "（全程并排：左原片、右调色后）")
+    if technique.tracking_module:
+        print("请对照同名 CSV 逐帧检查所有目标；光流会漂移，不能保证脱敏。")
     if not release:
         print("请检查实际预览，修改后需重新预览；明确确认后才能导出全片。")
 
@@ -330,6 +384,8 @@ def init(args):
         if not path.is_file():
             fail(f"不是文件：{path}")
         shots.append({"file": os.path.relpath(path, root), "in": 0})
+        if TECHNIQUES[args.style].tracking_module:
+            shots[-1]["targets"] = []
     save(args.project, {"ratio": args.ratio, "style": args.style, "title": args.title, "shots": shots})
     print(args.project.resolve())
 
@@ -345,6 +401,11 @@ def main():
     start.add_argument("--style", choices=STYLES, default="doodle")
     start.add_argument("--ratio", choices=list(SIZES), default="16:9")
     start.add_argument("--title", default="My Vlog")
+    select = sub.add_parser("pick", help="生成离线选框页面，含未打码的指定帧")
+    select.add_argument("project", type=Path)
+    select.add_argument("--shot", type=int, default=1)
+    select.add_argument("--frame", type=int, default=0)
+    select.add_argument("--output", type=Path, required=True)
     for name in ("preview", "export"):
         stage = sub.add_parser(name)
         stage.add_argument("project", type=Path)
@@ -357,6 +418,8 @@ def main():
     elif args.command == "styles":
         for key, tech in TECHNIQUES.items():
             print(f"{tech.number}  {key:<12} {tech.label}")
+    elif args.command == "pick":
+        pick(args)
     elif args.command == "init":
         init(args)
     else:

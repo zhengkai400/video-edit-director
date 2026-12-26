@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>移动马赛克 · 框选目标</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: auto; padding: 20px 4vw; max-width: 1200px; background: #12161b; color: #f0f3f8; font: 15px/1.6 system-ui,sans-serif }
+  header, section { display: flex; flex-wrap: wrap; align-items: center; gap: 10px }
+  h1 { font-size: 22px; margin: 0 auto 0 0 }
+  small { color: #ffca85 }
+  p { color: #b9c4d1; margin: 8px 0 14px }
+  main { background: #080a0d; display: flex; justify-content: center; border-radius: 10px; overflow: hidden }
+  figure { margin: 0; position: relative; max-width: 100%; touch-action: none; user-select: none; cursor: crosshair }
+  img { display: block; max-width: 100%; max-height: 63vh; pointer-events: none }
+  #layer { position: absolute; inset: 0; pointer-events: none }
+  .box { position: absolute; border: 2px solid #58ffdb; background: #58ffdb21; box-shadow: 0 0 0 1px #0009, inset 0 0 0 1px #0009 }
+  .box b { position: absolute; top: -2px; left: -2px; padding: 0 5px; color: #051715; background: #58ffdb; font: bold 12px/18px monospace }
+  section { margin: 12px 0 }
+  #status { flex: 1 1 180px; color: #96e7d8 }
+  button, textarea { background: #232a34; border: 1px solid #424c58; border-radius: 7px; color: inherit; padding: 8px 14px; font: inherit }
+  button { cursor: pointer }
+  button:disabled { opacity: .45; cursor: default }
+  #copy { background: #69e8cd; border-color: transparent; color: #092b27; font-weight: 600 }
+  textarea { width: 100%; font: 14px/1.5 monospace; resize: vertical }
+</style>
+<header><h1>移动马赛克 · 框选目标</h1><small>含未打码原帧，请勿分享此页面</small></header>
+<p>在画面上拖动，框住要遮挡的物体。可连续框选，最多 8 个，每框至少 24 × 24 像素。</p>
+<main>
+  <figure id="frame">
+    <img src="__FRAME_DATA__" alt="待框选画面" draggable="false">
+    <div id="layer"></div>
+  </figure>
+</main>
+<section>
+  <span id="status" role="status">正在载入画面…</span>
+  <button id="undo" disabled>撤销</button>
+  <button id="clear" disabled>清空</button>
+  <button id="copy" disabled>复制 targets</button>
+</section>
+<textarea readonly rows="2" aria-label="targets 数组">[]</textarea>
+<p>把数组粘贴为对应镜头的 <code>shots[i].targets</code> 值。校正时只取对应的 box。这里只选位置，不会修改视频。请生成预览，逐帧复核遮挡范围。</p>
+<script>
+  const $ = s => document.querySelector(s);
+  const img = $('img'), frame = $('#frame'), layer = $('#layer'), statusLine = $('#status');
+  const targets = [];
+  let drag = null;
+
+  function point(e) {
+    const r = img.getBoundingClientRect();
+    const px = (v, size) => Math.round(Math.min(1, Math.max(0, v)) * size);
+    return [px((e.clientX - r.left) / r.width, img.naturalWidth),
+            px((e.clientY - r.top) / r.height, img.naturalHeight)];
+  }
+  function bounds(e) {
+    const [x, y] = point(e), [u, v] = drag.start;
+    return [Math.min(x, u), Math.min(y, v), Math.abs(x - u), Math.abs(y - v)];
+  }
+  function paint(preview) {
+    layer.replaceChildren();
+    const list = preview ? targets.concat({box: preview}) : targets;
+    list.forEach(({box: [x, y, w, h]}, i) => {
+      const mark = document.createElement('div'), label = document.createElement('b');
+      const X = n => 100 * n / img.naturalWidth + '%', Y = n => 100 * n / img.naturalHeight + '%';
+      mark.className = 'box';
+      Object.assign(mark.style, {left: X(x), top: Y(y), width: X(w), height: Y(h)});
+      label.textContent = i + 1;
+      mark.append(label);
+      layer.append(mark);
+    });
+  }
+  function refresh(message) {
+    paint();
+    $('textarea').value = JSON.stringify(targets);
+    document.querySelectorAll('button').forEach(b => b.disabled = !targets.length || !!drag);
+    statusLine.textContent = message || '已选 ' + targets.length + ' / 8';
+  }
+  frame.onpointerdown = e => {
+    if (drag || !img.naturalWidth || e.button !== 0 || !e.isPrimary) return;
+    if (targets.length === 8) return refresh('已有 8 个目标，请先撤销');
+    frame.setPointerCapture(e.pointerId);
+    drag = {id: e.pointerId, start: point(e)};
+    refresh('拖动确定范围');
+  };
+  frame.onpointermove = e => {
+    if (drag?.id !== e.pointerId) return;
+    const box = bounds(e);
+    paint(box);
+    statusLine.textContent = box[2] + ' × ' + box[3] + ' px';
+  };
+  frame.onpointerup = e => {
+    if (drag?.id !== e.pointerId) return;
+    const box = bounds(e);
+    drag = null;
+    if (box[2] < 24 || box[3] < 24) return refresh('选框太小，请重新拖动');
+    targets.push({box});
+    refresh();
+  };
+  frame.onpointercancel = frame.onlostpointercapture = e => {
+    if (drag?.id === e.pointerId) { drag = null; refresh(); }
+  };
+  $('#undo').onclick = () => { targets.pop(); refresh(); };
+  $('#clear').onclick = () => { targets.length = 0; refresh(); };
+  $('#copy').onclick = async () => {
+    const text = $('textarea');
+    try {
+      await navigator.clipboard.writeText(text.value);
+      statusLine.textContent = '已复制 targets 数组';
+    } catch {
+      text.focus();
+      text.select();
+      statusLine.textContent = '已选中数组，请手动复制';
+    }
+  };
+  img.onload = () => refresh();
+  img.onerror = () => refresh('无法加载画面，请重新生成页面');
+  if (img.complete) img.naturalWidth ? img.onload() : img.onerror();
+</script>
+</html>

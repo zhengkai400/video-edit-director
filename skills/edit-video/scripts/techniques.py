@@ -9,10 +9,12 @@ class Technique:
     label: str
     overlay_module: Optional[str] = None
     grade_module: Optional[str] = None
+    tracking_module: Optional[str] = None
 
 
 TECHNIQUES = {
     "clean": Technique("C01", "原声直剪 · 依次取段，保留现场声"),
     "doodle": Technique("D01", "出发 · 手写涂鸦开场", "doodle"),
     "multiply": Technique("G01", "正片叠底调色 · 保留高光，加深暗部", grade_module="multiply"),
+    "mosaic": Technique("M01", "移动马赛克 · 框选物体或局部，逐帧跟随", tracking_module="mosaic"),
 }

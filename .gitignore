@@ -15,6 +15,9 @@
 *.json
 !examples/*.json
 *.log
+*.csv
+*.html
+!skills/edit-video/scripts/mosaic-picker.html
 *.dat
 *.zip
 *.ttf
@@ -31,3 +34,4 @@ __pycache__/
 !examples/departure.mp4
 !examples/golden-wake.mp4
 !examples/straight-cut.mp4
+!examples/mosaic.mp4

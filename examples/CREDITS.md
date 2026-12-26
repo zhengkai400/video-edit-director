@@ -27,6 +27,15 @@ The finished MP4 and GIF are demonstration media, not MIT-licensed stock footage
 - 声音：OpenAI Sound 生成的湖面和远处船声拟音，做低频清理、增益和淡入淡出。没有配乐，非现场收音。示例配置默认保留自备素材的原声。
 - MP4 SHA-256：`172f17e5cd9019bd5de2cdece3e021955996defbfd924c6cb67b4e497e7cf936`。
 
+## M01 · 水壶盖跟踪
+
+[4 秒静音 MP4](mosaic.mp4) · [小窗动图](../docs/mosaic.gif) · [示例配置](mosaic.json)
+
+- 镜头：[Mixkit · Man serving hot water in the forest](https://mixkit.co/free-stock-video/man-serving-hot-water-in-the-forest-2771/)，作品页标注 [Mixkit Stock Video Free License](https://mixkit.co/license/#videoFree)。取 1920×1080、24000/1001 fps 版本的 2.60–6.60 秒。原片无音轨，样片保持静音。演示 MP4 和 GIF 不适用代码的 MIT 许可，不能作为素材库分发。
+- 只在首帧框选壶盖，跟踪区域的位置和大小，应用 8×8 分块。MP4 为 1920×1080、30 fps。动图使用固定裁切并标注「跟踪打码」，标签不会写入 MP4。示例仅演示区域跟踪，不保证自动脱敏。
+- 如需复现，请自行从作品页取得对应版本并放到 `media/kettle.mp4`。换视频请重新选框。仓库不含源片、个人教程视频或嵌入原帧的选框页面。
+- MP4 SHA-256：`dca2a616a2076a15a68940890abfe6c4f3f9baab87f7aa58ba57909289b2fb19`。
+
 ## 基础拼接测试 · 从山到湖
 
 [4 秒有声 MP4](straight-cut.mp4) · [小窗动图](../docs/straight-cut.gif) · [可复现的剪点配置](straight-cut.json)

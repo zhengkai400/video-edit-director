@@ -1,0 +1,26 @@
+{
+  "style": "mosaic",
+  "ratio": "16:9",
+  "shots": [
+    {
+      "file": "../media/kettle.mp4",
+      "in": 2.6,
+      "out": 6.6,
+      "targets": [
+        {
+          "box": [
+            459,
+            322,
+            226,
+            250
+          ],
+          "pad": 0.2,
+          "grid": [
+            8,
+            8
+          ]
+        }
+      ]
+    }
+  ]
+}
