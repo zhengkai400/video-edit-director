@@ -49,6 +49,13 @@ Preview the first **four seconds** before exporting your edit. Runs locally in C
 <a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/portal.mp4">TRAVEL VLOG</a> · <a href="examples/portal.json">配置</a>
 </td>
 </tr>
+<tr>
+<td width="240" align="center" valign="top">
+<strong>D03 · 撕纸开场</strong><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/paper.mp4"><img src="docs/paper.gif" width="240" height="180" alt="公路、左右两侧的树丛和天空依次拼合，白色撕边消失后沿林荫路前行。"></a><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/paper.mp4">林荫路</a> · <a href="examples/paper.json">配置</a>
+</td>
+</tr>
 </table>
 
 ## 剪辑技巧
@@ -61,6 +68,7 @@ Preview the first **four seconds** before exporting your edit. Runs locally in C
 | **T01** `shatter` | 画面由左向右碎开，最后让视频在黑底片名字形中继续播放 | MP4 + 透明 MOV · [示例配置](examples/shatter.json) · [画面破碎](skills/edit-video/references/timeline.md#t01-画面破碎) |
 | **D02** `mist` | 起雾的玻璃上，先透出动态片名，再擦开整幅画面 | MP4 + 对应镜头的透明 MOV · [示例配置](examples/mist.json) · [用法](skills/edit-video/references/timeline.md#d02-水雾擦除开场) |
 | **T02** `portal` | 第二个镜头先在片名内播放，再穿过一笔进入新场景 | MP4 + 第一镜头镂空 MOV · [示例配置](examples/portal.json) · [时间规则](skills/edit-video/references/timeline.md#t02-文字穿梭转场) |
+| **D03** `paper` | 将首帧分成四块，按拍点拼好后从原入点开始播放 | MP4 + 透明 MOV · [示例配置](examples/paper.json) · [描边和拍点](skills/edit-video/references/timeline.md#d03-撕纸开场) |
 
 横屏 1920×1080、竖屏 1080×1920，默认居中裁切，30 fps。支持指定本地开场音效。M01 跟随用户框选的区域，不自动识别物体类别、不自动找高光或识别语音。小窗为裁切预览。完整画幅及声音请看 MP4。
 
@@ -110,6 +118,15 @@ python3 skills/edit-video/scripts/edit.py preview examples/portal.json --work wo
 ```
 
 检查字内的第二段画面是否从头就在动。导出总长等于第二段所取时长，不是两段相加。透明 MOV 含第一段画面，字形位置可透出下方的第二段。
+
+**制作撕纸开场：** 将素材放在 `media/avenue.mp4`。先按素材修改[示例](examples/paper.json)的取段。示例取 1.85–3.85 秒，另加两秒撕纸开场。想沿新画面描边时，先运行第一行，打开本地页面，拖动天际线和前景左右边界的圆点。把复制的对象填入 `paper.cuts`，再运行第二行。
+
+```bash
+python3 skills/edit-video/scripts/edit.py pick examples/paper.json --output paper-cuts.html
+python3 skills/edit-video/scripts/edit.py preview examples/paper.json --work work-paper
+```
+
+进场顺序和拍点分别用 `paper.order` 和 `paper.beats` 调整。选区页面内含原始画面，请勿分享。
 
 **给自己的视频调色：** 换用一段至少 4 秒的 SDR BT.709 视频。下面的命令从片头开始，用默认强度 0.75。默认使用 `natural`，保留旧版效果。需要样片的金色调时，在 JSON 顶层添加 `"look": "golden"` 和 `"strength": 0.95`。
 

@@ -26,4 +26,6 @@ TECHNIQUES = {
                       overlay_module="mist", needs_first_frame=True),
     "portal": Technique("T02", "文字穿梭转场 · 穿过片名进入第二个镜头",
                         overlay_module="portal", overlap_pair=True),
+    "paper": Technique("D03", "撕纸开场 · 首帧分成四片，按拍点拼合后播放",
+                       overlay_module="paper", needs_first_frame=True),
 }

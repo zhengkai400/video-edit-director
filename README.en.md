@@ -47,6 +47,13 @@ Click a preview or title to watch the four-second MP4. **Config** opens its JSON
 <a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/portal.mp4">TRAVEL VLOG</a> · <a href="examples/portal.json">Config</a>
 </td>
 </tr>
+<tr>
+<td width="240" align="center" valign="top">
+<strong>D03 · Torn paper intro</strong><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/paper.mp4"><img src="docs/paper.gif" width="240" height="180" alt="Four torn scraps form a country road. The white edges disappear as the camera moves into the trees."></a><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/paper.mp4">Country Road</a> · <a href="examples/paper.json">Config</a>
+</td>
+</tr>
 </table>
 
 ## Editing techniques
@@ -59,6 +66,7 @@ Click a preview or title to watch the four-second MP4. **Config** opens its JSON
 | **T01** `shatter` | The image breaks apart from left to right, leaving moving footage inside the title on black. | MP4 and a transparent MOV · [Config](examples/shatter.json) · [Timing](skills/edit-video/references/timeline.en.md#t01-shatter-title) |
 | **D02** `mist` | See the scene through letters on fogged glass, then watch the glass wipe clear. | MP4 and a transparent MOV specific to this shot · [Config](examples/mist.json) · [Settings](skills/edit-video/references/timeline.en.md#d02-fog-wipe) |
 | **T02** `portal` | The next shot plays inside the title. Fly through a stroke to enter the new scene. | MP4 and the first shot with alpha · [Config](examples/portal.json) · [Timing](skills/edit-video/references/timeline.en.md#t02-text-fly-through) |
+| **D03** `paper` | Assemble the first frame from four torn pieces, then play the shot from its in point. | MP4 and transparent MOV · [Config](examples/paper.json) · [Cuts and timing](skills/edit-video/references/timeline.en.md#d03-torn-paper-intro) |
 
 Output is 1920×1080 landscape or 1080×1920 portrait at 30 fps, with a centered crop by default. You can add a local sound effect. The small GIFs are cropped and silent. Open the MP4 for the full frame and audio. The editor does not automatically identify objects, find highlights or transcribe speech.
 
@@ -118,6 +126,17 @@ python3 skills/edit-video/scripts/edit.py preview examples/portal.json --work wo
 ```
 
 Check that the second shot moves inside the title from the first frame. The export lasts as long as the selected part of shot two, not the sum of both clips. The MOV contains the first shot, with a transparent opening for the second.
+
+### Torn paper intro
+
+Use your own footage as `media/avenue.mp4`. The [example](examples/paper.json) takes seconds 1.85–3.85 and adds a two-second paper intro. Adjust the range first. To trace a different scene, run the first command, open the local page, then paste the copied object into `paper.cuts` before previewing.
+
+```bash
+python3 skills/edit-video/scripts/edit.py pick examples/paper.json --output paper-cuts.html
+python3 skills/edit-video/scripts/edit.py preview examples/paper.json --work work-paper
+```
+
+Drag points along the skyline and the left and right edges of the foreground. Change `paper.order` or `paper.beats` to set the sequence and cue times. The page embeds your frame. Keep it private.
 
 ### Color grading
 

@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>撕纸轮廓 · Paper cuts</title>
+<style>
+  * { box-sizing:border-box }
+  body { margin:auto; max-width:1200px; padding:20px 4vw; background:#131716; color:#f1f4ed; font:15px/1.55 system-ui,sans-serif }
+  header,nav,section { display:flex; align-items:center; flex-wrap:wrap; gap:8px }
+  h1 { font-size:22px; margin:0 auto 0 0 }
+  small { color:#ffd695 }
+  p { margin:10px 0; color:#bcc8c4 }
+  button,textarea { background:#242b29; border:1px solid #45514e; border-radius:8px; padding:8px 13px; color:inherit; font:inherit }
+  button { cursor:pointer }
+  button:disabled { opacity:.4; cursor:default }
+  button:focus-visible,textarea:focus-visible { outline:2px solid white; outline-offset:2px }
+  [data-path] { color:var(--ink) }
+  [data-path]::before { content:""; display:inline-block; margin-right:8px; height:9px; width:9px; border-radius:50%; background:currentColor }
+  [aria-pressed="true"] { background:var(--ink); border-color:var(--ink); color:#101815; font-weight:650 }
+  main { background:#090c0c; display:flex; justify-content:center; padding:12px; margin:12px 0; border-radius:10px }
+  figure { margin:0; max-width:100%; position:relative }
+  img { display:block; max-width:100%; max-height:59vh; user-select:none; pointer-events:none }
+  canvas { position:absolute; inset:-12px; width:calc(100% + 24px); height:calc(100% + 24px); cursor:crosshair; touch-action:none }
+  #count { color:#bcc8c4; margin-left:auto; font-variant-numeric:tabular-nums }
+  #status { flex:1 1 220px; color:#a8eed5 }
+  #copy { background:#acedd2; color:#0d2018; border-color:transparent; font-weight:650 }
+  textarea { width:100%; font:13px/1.5 ui-monospace,monospace; resize:vertical }
+</style>
+<header>
+  <h1 data-text="title"></h1>
+  <small data-text="privacy"></small>
+  <button id="lang">English</button>
+</header>
+<p data-text="hint"></p>
+<nav>
+  <button data-path="sky" data-text="sky" style="--ink:#ffcf68"></button>
+  <button data-path="left" data-text="left" style="--ink:#67ecdf"></button>
+  <button data-path="right" data-text="right" style="--ink:#ffa0ce"></button>
+  <span id="count"></span>
+</nav>
+<main>
+  <figure>
+    <img alt="首帧 / First frame" src="data:image/png;base64,__FRAME_DATA__" draggable="false">
+    <canvas></canvas>
+  </figure>
+</main>
+<section>
+  <span id="status" role="status"></span>
+  <button id="remove" data-text="remove"></button>
+  <button id="undo" data-text="undo"></button>
+  <button id="reset" data-text="reset"></button>
+  <button id="copy" data-text="copy"></button>
+</section>
+<p data-text="paste"></p>
+<textarea readonly rows="3" aria-label="paper.cuts JSON"></textarea>
+<script>
+  const $ = selector => document.querySelector(selector);
+  const image = $('img'), canvas = $('canvas'), ctx = canvas.getContext('2d');
+  const tabs = [...document.querySelectorAll('[data-path]')];
+  const initial = __CUTS_JSON__;
+  const original = JSON.stringify(initial), historyStack = [];
+  const names = ['sky', 'left', 'right'];
+  let cuts = JSON.parse(original), active = 'sky', selected = -1, drag = null, en = false;
+
+  const labels = {
+    title: ['D03 · 撕纸轮廓', 'D03 · Paper cuts'],
+    privacy: ['仅在本机处理 · 页面含原图，请勿分享', 'Offline only · Contains your original frame. Do not share this page.'],
+    hint: ['先选一条线，拖动圆点调整轮廓，点击空白处加点。选中中间点后可删除。每条线最多 64 点。',
+           'Select a line. Drag a dot to move it, or tap an empty spot to add one. Select an interior dot to remove it. Up to 64 points per line.'],
+    sky: ['天际线', 'Skyline'], left: ['左边界', 'Left edge'], right: ['右边界', 'Right edge'],
+    remove: ['删除选中点', 'Remove point'], undo: ['撤销', 'Undo'], reset: ['恢复原轮廓', 'Reset'],
+    copy: ['复制轮廓', 'Copy cuts'],
+    paste: ['将下方对象作为项目 JSON 中 paper.cuts 的值，保留其他参数，然后重新预览。此页只编辑轮廓，不修改原片。',
+            'Paste the object below as the value of paper.cuts in your project JSON. Keep other settings and preview again. This page never edits the video.'],
+    horizontal: ['天际线从左到右，沿地平线或山脊描点。', 'Trace the horizon or ridgeline from left to right.'],
+    vertical: ['从上往下描点。虚线表示两条侧边在上方的连接。', 'Trace from top to bottom. Dashes show how the two sides join above the tip.'],
+    limit: ['已达到 64 点上限。', 'This line already has 64 points.'],
+    invalid: ['请保持节点顺序，左右边界不可相交。', 'Keep the points in order and the two side edges apart.'],
+    copied: ['已复制 paper.cuts。', 'Copied paper.cuts.'],
+    manual: ['已选中内容，请手动复制。', 'Text selected. Copy it manually.'],
+    loading: ['正在读取首帧…', 'Loading first frame…'],
+    error: ['无法读取首帧，请重新生成页面。', 'Unable to load the first frame. Generate the page again.']
+  };
+  const t = key => labels[key][Number(en)];
+  function localize() {
+    document.documentElement.lang = en ? 'en' : 'zh-CN';
+    document.title = t('title');
+    $('#lang').textContent = en ? '简体中文' : 'English';
+    document.querySelectorAll('[data-text]').forEach(el => el.textContent = t(el.dataset.text));
+    refresh();
+  }
+
+  function draw() {
+    const {width:w, height:h} = image.getBoundingClientRect();
+    if (!w || !h) return;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round((w+24)*dpr);
+    canvas.height = Math.round((h+24)*dpr);
+    ctx.setTransform(dpr,0,0,dpr,12*dpr,12*dpr);
+    ctx.lineJoin = ctx.lineCap = 'round';
+    for (const k of [...names.filter(k => k !== active), active]) {
+      const line = cuts[k], ink = $('[data-path="'+k+'"]').style.getPropertyValue('--ink');
+      const [x,y] = line[0];
+      ctx.globalAlpha = k === active ? 1 : .72;
+      if (k !== 'sky' && y > 0) {
+        const [lx,ly] = cuts.left[0], [rx,ry] = cuts.right[0];
+        const tip = Math.min(ly,ry), middle = (lx+rx)/2;
+        const u = cuts.sky.findIndex(([px]) => px >= middle);
+        const [a,b] = cuts.sky[u-1], [c,d] = cuts.sky[u];
+        const ridge = b+(d-b)*(middle-a)/(c-a);
+        ctx.beginPath(); ctx.moveTo(middle*w,Math.min(tip,ridge)*h);
+        ctx.lineTo(middle*w,tip*h); ctx.lineTo(x*w,tip*h); ctx.lineTo(x*w,y*h);
+        ctx.setLineDash([4,5]); ctx.lineWidth = 1.5; ctx.strokeStyle = ink; ctx.stroke(); ctx.setLineDash([]);
+      }
+      ctx.beginPath(); ctx.moveTo(x*w,y*h);
+      for (const [u,v] of line.slice(1)) ctx.lineTo(u*w,v*h);
+      ctx.lineWidth = 4; ctx.strokeStyle = '#0009'; ctx.stroke();
+      ctx.lineWidth = 2; ctx.strokeStyle = ink; ctx.stroke();
+      if (k !== active) continue;
+      line.forEach(([u,v],i) => {
+        ctx.beginPath(); ctx.arc(u*w,v*h,i === selected ? 8 : 5,0,2*Math.PI);
+        ctx.fillStyle = ink; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#15221e'; ctx.stroke();
+        if (i === selected) {
+          ctx.beginPath(); ctx.arc(u*w,v*h,3,0,2*Math.PI); ctx.fillStyle = '#15221e'; ctx.fill();
+        }
+      });
+    }
+  }
+
+  function refresh(message) {
+    const ready = image.complete && image.naturalWidth;
+    tabs.forEach(b => {
+      b.setAttribute('aria-pressed', String(b.dataset.path === active));
+      b.disabled = !!drag;
+    });
+    const n = cuts[active].length;
+    $('#count').textContent = n + ' / 64';
+    $('textarea').value = JSON.stringify(cuts);
+    $('#remove').disabled = !!drag || selected <= 0 || selected >= n-1;
+    $('#undo').disabled = !!drag || !historyStack.length;
+    $('#reset').disabled = !!drag || $('textarea').value === original;
+    $('#copy').disabled = !!drag || !ready;
+    $('#status').textContent = t(!ready ? (image.complete ? 'error' : 'loading') :
+      message || (active === 'sky' ? 'horizontal' : 'vertical'));
+    draw();
+  }
+
+  function xAt(line,y) {
+    if (y <= line[0][1]) return line[0][0];
+    for (let i=1; i<line.length; i++) {
+      const [x0,y0] = line[i-1], [x1,y1] = line[i];
+      if (y <= y1) return x0+(x1-x0)*(y-y0)/(y1-y0);
+    }
+    return line[line.length-1][0];
+  }
+  function valid(line) {
+    const axis = active === 'sky' ? 0 : 1;
+    if (line.some((p,i) => i && p[axis] <= line[i-1][axis])) return false;
+    if (active === 'sky') return true;
+    const left = active === 'left' ? line : cuts.left;
+    const right = active === 'right' ? line : cuts.right;
+    // Between consecutive knots the distance is linear, so testing the knots suffices.
+    return [...left,...right].every(([,y]) => xAt(left,y) < xAt(right,y));
+  }
+  function point(e) {
+    const rect = image.getBoundingClientRect();
+    const unit = v => Math.round(Math.min(1,Math.max(0,v))*100000)/100000;
+    return [unit((e.clientX-rect.left)/rect.width), unit((e.clientY-rect.top)/rect.height)];
+  }
+  function remember(before) {
+    if (before === JSON.stringify(cuts)) return;
+    historyStack.push(before);
+    if (historyStack.length > 100) historyStack.shift();
+  }
+  canvas.onpointerdown = e => {
+    if (drag || !image.naturalWidth || !e.isPrimary || e.button !== 0) return;
+    const line = cuts[active].slice(), rect = image.getBoundingClientRect(), p = point(e);
+    const before = JSON.stringify(cuts);
+    let index = -1, best = e.pointerType === 'touch' ? 18 : 11;
+    line.forEach(([x,y],i) => {
+      const d = Math.hypot(e.clientX-rect.left-x*rect.width, e.clientY-rect.top-y*rect.height);
+      if (d < best) { best = d; index = i; }
+    });
+    if (index < 0) {
+      if (line.length >= 64) return refresh('limit');
+      const axis = active === 'sky' ? 0 : 1;
+      index = line.findIndex(q => q[axis] > p[axis]);
+      if (index < 0) return refresh('invalid');
+      line.splice(index,0,p);
+      if (!valid(line)) return refresh('invalid');
+      cuts[active] = line;
+    }
+    selected = index;
+    drag = {id:e.pointerId,before};
+    canvas.setPointerCapture(e.pointerId);
+    refresh();
+  };
+  canvas.onpointermove = e => {
+    if (drag?.id !== e.pointerId) return;
+    const line = cuts[active].slice(), p = point(e);
+    if (active === 'sky' && !selected) p[0] = 0;
+    if (selected === line.length-1) p[active === 'sky' ? 0 : 1] = 1;
+    line[selected] = p;
+    if (!valid(line)) return refresh('invalid');
+    cuts[active] = line;
+    refresh();
+  };
+  canvas.onpointerup = e => {
+    if (drag?.id !== e.pointerId) return;
+    remember(drag.before); drag = null; refresh();
+  };
+  canvas.onlostpointercapture = canvas.onpointercancel = e => {
+    if (drag?.id !== e.pointerId) return;
+    cuts = JSON.parse(drag.before); drag = null; selected = -1; refresh();
+  };
+  tabs.forEach(b => b.onclick = () => { active = b.dataset.path; selected = -1; refresh(); });
+  $('#remove').onclick = () => {
+    const line = cuts[active].slice(), before = JSON.stringify(cuts);
+    line.splice(selected,1);
+    if (!valid(line)) return refresh('invalid');
+    cuts[active] = line;
+    remember(before); selected = -1; refresh();
+  };
+  $('#undo').onclick = () => { cuts = JSON.parse(historyStack.pop()); selected = -1; refresh(); };
+  $('#reset').onclick = () => {
+    const before = JSON.stringify(cuts);
+    cuts = JSON.parse(original); remember(before); selected = -1; refresh();
+  };
+  $('#copy').onclick = async () => {
+    const text = $('textarea');
+    try { await navigator.clipboard.writeText(text.value); refresh('copied'); }
+    catch { refresh('manual'); text.focus(); text.select(); }
+  };
+  $('#lang').onclick = () => { en = !en; localize(); };
+  image.onload = image.onerror = () => refresh();
+  window.addEventListener('resize',draw);
+  localize();
+</script>
+</html>

@@ -67,6 +67,14 @@ The finished MP4 and GIF are demonstration media, not MIT-licensed stock footage
 - 海浪声与气流拟音由 OpenAI Sound 分开生成，按穿入时机重新剪接和混音，无配乐。示例配置使用自备素材的声音，不附独立音轨。见[画面与声音规则](../skills/edit-video/references/timeline.md#t02-文字穿梭转场)。
 - MP4 SHA-256：`6d7ac32e9a15179103be03508169bdffcfd9553ed17b7be0d69f976d96ac1bed`。
 
+## D03 · 林荫路
+
+[4 秒有声 MP4](paper.mp4) · [小窗动图](../docs/paper.gif) · [示例配置](paper.json)
+
+- 镜头：[Mixkit · Traveling on an empty road covered in trees](https://mixkit.co/free-stock-video/traveling-on-an-empty-road-covered-in-trees-4852/)，作品页标注 [Mixkit Stock Video Free License](https://mixkit.co/license/#videoFree)。原片 1920×1080、24000/1001 fps、无声。用入点首帧拼合两秒，再播放 1.85–3.85 秒的实拍。演示 MP4 和 GIF 不属于代码的 MIT 许可，不能作为素材库分发。
+- 剪法参考悦悦学剪辑的 Vlog 撕纸开场。轮廓按本片道路和树冠绘制，毛边与阴影由程序生成。纸张拟音、公路环境声由 OpenAI Sound 分别生成，按四次进场重新剪接和混音。无配乐，未打包教程、原片、含图选区页面或独立音效。
+- MP4 SHA-256：`48a1a11d411cdb404f58f44721699d8a6aaf2723d3d06ecd3e1581ef754ad3b4`。
+
 ## 基础拼接测试 · 从山到湖
 
 [4 秒有声 MP4](straight-cut.mp4) · [小窗动图](../docs/straight-cut.gif) · [可复现的剪点配置](straight-cut.json)

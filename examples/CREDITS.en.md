@@ -67,6 +67,14 @@ Both clips are listed under the [Mixkit Stock Video Free License](https://mixkit
 - Wind and sea sounds were generated separately with OpenAI Sound, timed to the zoom and mixed. No music. The example configuration uses your own source audio and does not include separate sound files. See [timing and audio](../skills/edit-video/references/timeline.en.md#t02-text-fly-through).
 - MP4 SHA-256: `6d7ac32e9a15179103be03508169bdffcfd9553ed17b7be0d69f976d96ac1bed`.
 
+## D03 · Country Road
+
+[4-second MP4 with sound](paper.mp4) · [Gallery GIF](../docs/paper.gif) · [Config](paper.json)
+
+- [Mixkit · Traveling on an empty road covered in trees](https://mixkit.co/free-stock-video/traveling-on-an-empty-road-covered-in-trees-4852/), [Mixkit Stock Video Free License](https://mixkit.co/license/#videoFree). The 1920×1080, 24000/1001 fps original is silent. The editor assembles the in-point frame over two seconds, then plays the 1.85–3.85 s selection. The finished MP4 and GIF are demonstrations, not MIT-licensed stock footage.
+- Inspired by 悦悦学剪辑’s torn paper Vlog tutorial. The contours follow this road and the tree line. Code generates the paper edges and shadows. OpenAI Sound generated paper and road ambience separately. The effects were edited and mixed to the four entrances. No music, tutorial recording, original clip, populated HTML page or isolated sounds are bundled.
+- MP4 SHA-256: `48a1a11d411cdb404f58f44721699d8a6aaf2723d3d06ecd3e1581ef754ad3b4`.
+
 ## Basic cut test · From Mountains to Lake
 
 [4-second MP4 with sound](straight-cut.mp4) · [GIF preview](../docs/straight-cut.gif) · [Exact cut points](straight-cut.json)

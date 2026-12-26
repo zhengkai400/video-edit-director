@@ -18,6 +18,7 @@
 *.csv
 *.html
 !skills/edit-video/scripts/mosaic-picker.html
+!skills/edit-video/scripts/paper-picker.html
 *.dat
 *.zip
 *.ttf
@@ -38,3 +39,4 @@ __pycache__/
 !examples/shatter.mp4
 !examples/mist.mp4
 !examples/portal.mp4
+!examples/paper.mp4

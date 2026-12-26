@@ -80,13 +80,18 @@ def seconds(value):
 
 def project(path, picking=False):
     cfg = load(path)
-    fields(cfg, ["style", "ratio", "title", "font", "shots", "sfx", "strength", "look"])
+    fields(cfg, ["style", "ratio", "title", "font", "shots", "sfx", "strength", "look", "paper"])
     if cfg.get("ratio") not in SIZES or cfg.get("style") not in STYLES:
         fail("可选 style：" + ", ".join(STYLES) + "；ratio：16:9 / 9:16。")
     grade = TECHNIQUES[cfg["style"]].grade_module
     tracker = TECHNIQUES[cfg["style"]].tracking_module
-    if picking and not tracker:
-        fail("pick 仅用于移动马赛克。")
+    if cfg["style"] == "paper":
+        from paper import timing as paper_timing
+        cfg["paper_frames"] = paper_timing(cfg.setdefault("paper", {}), FPS)
+    elif "paper" in cfg:
+        fail("只有撕纸开场支持 paper 配置。")
+    if picking and not tracker and cfg["style"] != "paper":
+        fail("pick 仅用于移动马赛克和撕纸开场。")
     if grade:
         grader = import_module(grade)
         if cfg.setdefault("look", grader.DEFAULT_LOOK) not in grader.LOOKS:
@@ -139,6 +144,8 @@ def project(path, picking=False):
         if not cfg.get("title", "").strip():
             fail("文字穿梭需要非空片名。")
         total = timing[1][2]
+    if "paper_frames" in cfg:
+        total += cfg["paper_frames"][-1]
     if total < WINDOW:
         fail("镜头合计不足四秒。请换长一点的素材，不做定格补时。")
     for key in ("font", "sfx"):
@@ -199,6 +206,13 @@ def pick(args):
     path, start, count, _, _, _, crop = shots[args.shot-1]
     if not 0 <= args.frame < count:
         fail("帧号从 0 开始，且不能超出当前镜头。")
+    if cfg["style"] == "paper":
+        if args.shot != 1 or args.frame != 0:
+            fail("撕纸只可编辑第一段第 0 帧的轮廓。")
+        from paper import picker
+        picker(first_image(shots[0], SIZES[cfg["ratio"]]), cfg["paper"], args.output)
+        print(args.output.resolve(), "首帧撕纸轮廓 · 页面含原始画面，勿上传。")
+        return
     tracker = import_module(TECHNIQUES[cfg["style"]].tracking_module)
     vf = video_filter(SIZES[cfg["ratio"]], crop, args.frame + 1)
     tracker.picker(tracker.decoder(FF, path, start, vf), args.output, args.frame)
@@ -214,7 +228,9 @@ def compose(cfg, shots, length, overlay, target, comparison=None):
     tracker = import_module(tracker_name) if tracker_name else None
     inputs, filters, pins, jobs = [], [], [], []
     pair = TECHNIQUES[cfg["style"]].overlap_pair
-    left = length
+    # The paper overture is additional time. Do not skip the opening of the shot.
+    lead = cfg["paper_frames"][-1] if "paper_frames" in cfg else 0
+    left = length - lead
     for i, (path, start, count, audio, _, _, crop_x) in enumerate(shots):
         if not left:
             break
@@ -224,14 +240,17 @@ def compose(cfg, shots, length, overlay, target, comparison=None):
         dt = count / FPS
         inputs += ["-protocol_whitelist", "file", "-ss", str(start), "-t", f"{dt:.9f}", "-i", str(path)]
         vf = video_filter((width, height), crop_x, count, scale_options)
+        if i == 0 and lead:
+            vf += f",tpad=start={lead}:start_mode=add:color=black"
         if tracker:
             jobs.append((tracker.decoder(FF, path, start, vf), count, cfg["shots"][i]["targets"]))
         elif not pair or i != 0:
             filters.append(f"[{i}:v:0]{vf}[v{i}]")
         audio_in = f"[{i}:a:0]aresample=48000" if audio else "anullsrc=r=48000:cl=stereo"
+        delay = f",adelay={lead*(48000//FPS)}S:all=1" if i == 0 and lead else ""
         filters.append(
             f"{audio_in},aformat=sample_fmts=fltp:channel_layouts=stereo,apad,"
-            f"atrim=end_sample={count * (48000 // FPS)},asetpts=N/SR/TB[a{i}]")
+            f"atrim=end_sample={count * (48000 // FPS)},asetpts=N/SR/TB{delay}[a{i}]")
         pins.append(f"[a{i}]" if tracker else f"[v{i}][a{i}]")
     n = len(pins)
     images = None
@@ -355,6 +374,8 @@ def render(args):
                 extra = {}
                 if technique.needs_first_frame:
                     extra["first_frame"] = first_image(shots[0], size)
+                if "paper_frames" in cfg:
+                    extra["options"] = cfg["paper"]
                 if technique.overlap_pair:
                     src, start, count, _, _, _, crop = shots[0]
                     extra["foreground"] = [
@@ -381,6 +402,9 @@ def render(args):
             "outputs": {x: sha(tmp / x) for x in outputs},
             "status": "exported_after_confirmation" if release else "awaiting_user_review",
         }
+        if "paper_frames" in cfg:
+            report["paper_frames"] = cfg["paper_frames"]
+            report["intro_seconds"] = cfg["paper_frames"][-1]/FPS
         if technique.overlap_pair:
             report["overlap_seconds"] = WINDOW/FPS
             report["audio_crossfade"] = [2.4, 3.56]
@@ -448,7 +472,7 @@ def main():
     start.add_argument("--style", choices=STYLES, default="doodle")
     start.add_argument("--ratio", choices=list(SIZES), default="16:9")
     start.add_argument("--title", default="My Vlog")
-    select = sub.add_parser("pick", help="生成离线选框页面，含未打码的指定帧")
+    select = sub.add_parser("pick", help="离线框选或撕纸描边，页面含原始画面")
     select.add_argument("project", type=Path)
     select.add_argument("--shot", type=int, default=1)
     select.add_argument("--frame", type=int, default=0)
