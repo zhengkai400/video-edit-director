@@ -11,6 +11,7 @@ class Technique:
     grade_module: Optional[str] = None
     tracking_module: Optional[str] = None
     hold_overlay: bool = False
+    needs_first_frame: bool = False
 
 
 TECHNIQUES = {
@@ -20,4 +21,6 @@ TECHNIQUES = {
     "mosaic": Technique("M01", "移动马赛克 · 框选物体或局部，逐帧跟随", tracking_module="mosaic"),
     "shatter": Technique("T01", "画面破碎 · 从左向右碎开，留下动态画面字",
                          overlay_module="shatter", hold_overlay=True),
+    "mist": Technique("D02", "水雾擦除开场 · 从镂空片名擦到全幅实拍",
+                      overlay_module="mist", needs_first_frame=True),
 }

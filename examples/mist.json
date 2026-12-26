@@ -1,0 +1,8 @@
+{
+  "style": "mist",
+  "ratio": "16:9",
+  "title": "Daily Vlog",
+  "shots": [
+    {"file": "../media/meadow.mp4", "in": 12.9, "out": 16.9}
+  ]
+}

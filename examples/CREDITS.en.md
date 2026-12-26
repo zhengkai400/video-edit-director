@@ -1,0 +1,68 @@
+# Sample credits and licensing
+
+[简体中文](CREDITS.md) · **English**
+
+The [MIT license](../LICENSE) covers the code, **not the sample media**. The finished edits and previews are demonstrations. Do not redistribute them or their third-party footage as a stock library. For original footage, visit the source pages below and follow the license for each clip.
+
+## D01 · Departure (出发)
+
+[4-second MP4 with sound](departure.mp4) · [Silent README preview](../docs/departure.gif)
+
+| Part of the shot | Source | How it was used |
+| --- | --- | --- |
+| Road, grass and foreground | [Mixkit · Scenic highway with mountains and open sky](https://mixkit.co/free-stock-video/scenic-highway-with-mountains-and-open-sky-100341/) | Opening driving shot, retimed and color graded |
+| Snowy peaks, clouds and sky | [Mixkit · Landscape of a mountain range](https://mixkit.co/free-stock-video/landscape-of-a-mountain-range-4366/) | Footage from around 2.8 seconds, masked along the ridge, color matched and composited |
+
+Both clips are listed under the [Mixkit Stock Video Free License](https://mixkit.co/license/#videoFree). This composite does not imply that the two locations are on the same road. The source clips, third-party fonts and tutorial recording are not included.
+
+- **Technique:** Inspired by the vlog doodle intro demonstrated by 悦悦学剪辑. The handwriting, doodle mask and title use original vector paths and code.
+- **Sound:** Brush strokes and whooshes generated with OpenAI Sound, then cut, leveled and panned to match the picture. No music or tutorial audio.
+- **Format:** This four-second, 1920×1080 sample comes from the original prototype, with a 60 fps graphics timeline and 30 fps composite footage. The installable version outputs 30 fps. The example configuration demonstrates the technique without downloading or recreating the landscape.
+- Original MP4 SHA-256: `9367ee0aa20db8711611130a4f12ce5ab1d2f11427ec45a2addb00806ee706e6`.
+
+## G01 · Golden Wake
+
+[Side-by-side MP4](golden-wake.mp4) · [GIF preview](../docs/golden-wake.gif) · [Still comparison](../docs/golden-wake.jpg)
+
+- **Footage:** [Mixkit · Small boat in a great heavenly place](https://mixkit.co/free-stock-video/small-boat-in-a-great-heavenly-place-4997/), listed under the [Mixkit Stock Video Free License](https://mixkit.co/license/#videoFree). The sample uses 8–12 seconds of the silent 3840×2160 version at 24000/1001 fps. To reproduce the picture, provide `media/boat-4k.mp4` and use the [example configuration](multiply.json). The script does not download footage.
+- **Technique:** Inspired by the same-frame Multiply blend demonstrated by 悦悦学剪辑. No tutorial video or audio was used. The custom `golden` curve separates warm and cool tones at strength 0.95. Both sides use the same portrait crop (`crop_x: 0.39`): original on the left, graded on the right. The comparison is 2160×1920, 30 fps, four seconds. The still is from the two-second mark. Only the corner labels use the system font STHeiti Medium. No font file is bundled.
+- **Sound:** Lake ambience and a distant boat generated with OpenAI Sound, with low-frequency cleanup, gain adjustment and fades. No music or location recording. Neither the source footage nor the separate effects are included. The example keeps your clip’s audio by default.
+- MP4 SHA-256: `172f17e5cd9019bd5de2cdece3e021955996defbfd924c6cb67b4e497e7cf936`.
+
+## M01 · Kettle Lid Tracking
+
+[4-second silent MP4](mosaic.mp4) · [GIF preview](../docs/mosaic.gif) · [Example configuration](mosaic.json)
+
+- **Footage:** [Mixkit · Man serving hot water in the forest](https://mixkit.co/free-stock-video/man-serving-hot-water-in-the-forest-2771/), listed under the [Mixkit Stock Video Free License](https://mixkit.co/license/#videoFree). The sample uses 2.60–6.60 seconds of the 1920×1080 version at 24000/1001 fps. The source has no audio track, so the sample is silent.
+- **Technique:** The lid was selected only in the first frame. The tracker follows the region’s position and size and applies an 8×8 mosaic. The MP4 is 1920×1080 at 30 fps. Only the GIF uses a fixed crop and the label “跟踪打码” (tracking mosaic). Region tracking alone does not guarantee anonymization.
+- **Reproduction:** Obtain the matching clip from the source page and save it as `media/kettle.mp4`. Select a new region when changing clips. The repository does not include the source footage, private tutorial video or selection page with the original frame embedded.
+- MP4 SHA-256: `dca2a616a2076a15a68940890abfe6c4f3f9baab87f7aa58ba57909289b2fb19`.
+
+## T01 · WILD TIDE
+
+[4-second MP4 with sound](shatter.mp4) · [GIF preview](../docs/shatter.gif) · [Example configuration](shatter.json)
+
+- **Footage:** [Mixkit · Turquoise ocean background with foaming waves](https://mixkit.co/free-stock-video/turquoise-ocean-background-with-foaming-waves-2091/), listed under the [Mixkit Stock Video Free License](https://mixkit.co/license/#videoFree). The sample uses 3–7 seconds of the 1920×1080 version at 24000/1001 fps. Output: 1920×1080 at 30 fps.
+- **Technique:** Inspired by the shatter effect demonstrated by 悦悦学剪辑. Code generates the fragments and letter cutouts. The same wave footage keeps playing in sync inside the letters. The title uses a local copy of Arial Black. The font, tutorial and original footage are not included.
+- **Sound:** The source was silent. Wave ambience and shattering effects were generated separately with OpenAI Sound, then mixed after adjusting timing, panning and dynamics. No music or standalone audio files are included.
+- **Reproduction:** Provide the matching footage as `media/surf.mp4`. The example keeps the source audio by default. Use `sfx` to supply your own effects. Fonts may vary by device; see [title and overlay settings](../skills/edit-video/references/timeline.en.md#t01-shatter-title).
+- MP4 SHA-256: `e9dc9a6b831a880e5e733c1cd997dfb56e48dd04fba3a927a09bc9cdaf372b1c`.
+
+## D02 · Daily Vlog
+
+[4-second MP4 with sound](mist.mp4) · [GIF preview](../docs/mist.gif) · [Example configuration](mist.json)
+
+- **Footage:** [Mixkit · Girl dancing happily in a field of flowers](https://mixkit.co/free-stock-video/girl-dancing-happily-in-a-field-of-flowers-4702/), listed under the [Mixkit Stock Video Free License](https://mixkit.co/license/#videoFree). The sample uses 12.9–16.9 seconds of the 1920×1080 version at 30000/1001 fps. Output: 1920×1080 at 30 fps.
+- **Technique:** Inspired by the fog wipe intro demonstrated by 悦悦学剪辑. The first frame provides the backdrop for the fogged glass and droplets. The moving meadow is visible through the title before the fog clears from left to right. The title uses a local copy of Arial Black. The tutorial, source footage and font files are not included.
+- **Sound:** The source was silent. Meadow ambience and glass-wiping effects were generated with OpenAI Sound, then cut, retimed and mixed to match the wipe. No music or standalone audio files are included.
+- **Reproduction:** Provide the matching footage as `media/meadow.mp4`. The example keeps your clip’s audio by default. Use `sfx` for custom effects. Regenerate the glass layer whenever you change clips; see [fog wipe settings](../skills/edit-video/references/timeline.en.md#d02-fog-wipe).
+- MP4 SHA-256: `cbbdbe35ce851013fad6ea57bab8320330e9877f7129b4f23e34794519a8a03a`.
+
+## Basic cut test · From Mountains to Lake
+
+[4-second MP4 with sound](straight-cut.mp4) · [GIF preview](../docs/straight-cut.gif) · [Exact cut points](straight-cut.json)
+
+- **Sources:** Only the published examples above are used: 2.6–4.0 seconds of *Departure* and 1.4–4.0 seconds of *Golden Wake*. The pictures and effects retain their original credits and licenses. Neither the sample nor its GIF is covered by the code’s MIT license.
+- **Edit:** C01 cuts directly at 1.4 seconds without adding a transition, title or grade. The handwritten intro and split-screen comparison come from the input files. The second shot is center-cropped to landscape. Output: 1920×1080 at 30 fps.
+- **Purpose:** This is a basic cut test, not a separate gallery technique. The playback indicator and cut marker below the GIF do not appear in the MP4.
+- MP4 SHA-256: `45afc53b14726b0ef29f7c728c16b4134da88e154ecf143e2af40876c5014a86`.

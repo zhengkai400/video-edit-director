@@ -1,0 +1,176 @@
+[简体中文](README.md) · **English**
+
+![Video Edit Director — preview four seconds before editing the full video](docs/cover.svg)
+
+# Video Edit Director
+
+Cut your own footage, preview the **first four seconds**, then decide whether to export the full video. Use it as a Codex skill or run the Python commands directly. Rendering stays on your machine and needs no API key.
+
+**[Sample gallery](#sample-gallery) · [Quick start](#quick-start) · [Install the skill](#install-the-skill) · [Add a technique](docs/add-technique.en.md)**
+
+## Sample gallery
+
+Click a preview or title to watch the four-second MP4. **Config** opens its JSON settings. The kettle clip is silent. All other MP4s include sound. [Footage and sound credits](examples/CREDITS.en.md)
+
+<table>
+<tr>
+<td width="240" align="center" valign="top">
+<strong>D01 · Doodle reveal</strong><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/departure.mp4"><img src="docs/departure.gif" width="240" height="180" alt="Handwritten strokes reveal a road winding toward snowy mountains."></a><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/departure.mp4">Departure</a> · <a href="examples/doodle.json">Config</a>
+</td>
+<td width="240" align="center" valign="top">
+<strong>G01 · Multiply grading</strong><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/golden-wake.mp4"><img src="docs/golden-wake.gif" width="240" height="180" alt="The same boat on a lake, with the original on the left and the golden grade on the right."></a><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/golden-wake.mp4">Golden Wake</a> · <a href="examples/multiply.json">Config</a>
+</td>
+<td width="240" align="center" valign="top">
+<strong>M01 · Tracking mosaic</strong><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/mosaic.mp4"><img src="docs/mosaic.gif" width="240" height="180" alt="Pixelation follows the kettle lid as the kettle moves across the shot."></a><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/mosaic.mp4">Kettle Lid</a> · <a href="examples/mosaic.json">Config</a>
+</td>
+</tr>
+<tr>
+<td width="240" align="center" valign="top">
+<strong>T01 · Shatter title</strong><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/shatter.mp4"><img src="docs/shatter.gif" width="240" height="180" alt="The image breaks apart from left to right. Waves keep moving inside the letters of WILD TIDE."></a><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/shatter.mp4">WILD TIDE</a> · <a href="examples/shatter.json">Config</a>
+</td>
+<td width="240" align="center" valign="top">
+<strong>D02 · Fog wipe</strong><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/mist.mp4"><img src="docs/mist.gif" width="240" height="180" alt="Moving footage shows through the words Daily Vlog. A wipe reveals a dancer in a field of flowers."></a><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/mist.mp4">Daily Vlog</a> · <a href="examples/mist.json">Config</a>
+</td>
+</tr>
+</table>
+
+## Editing techniques
+
+| ID and style | What it does | Preview files |
+| --- | --- | --- |
+| **D01** `doodle` | Handwritten strokes spell 出发 (“Departure”), reveal the shot, then give way to your title. | MP4 and a transparent ProRes 4444 MOV · [Config](examples/doodle.json) |
+| **G01** `multiply` | Choose a natural or warm golden grade for flat outdoor footage. Compare identical frames: original on the left, graded on the right. | Graded MP4 and a side-by-side MP4 · [Color settings](skills/edit-video/references/timeline.en.md#g01-multiply-grading) |
+| **M01** `mosaic` | Select a moving object or a detail such as a label. The pixelated area tracks its position and size. | MP4 and per-frame mask coordinates in CSV · [Selection and corrections](skills/edit-video/references/timeline.en.md#m01-tracking-mosaic) |
+| **T01** `shatter` | The image breaks apart from left to right, leaving moving footage inside the title on black. | MP4 and a transparent MOV · [Config](examples/shatter.json) · [Timing](skills/edit-video/references/timeline.en.md#t01-shatter-title) |
+| **D02** `mist` | See the scene through letters on fogged glass, then watch the glass wipe clear. | MP4 and a transparent MOV specific to this shot · [Config](examples/mist.json) · [Settings](skills/edit-video/references/timeline.en.md#d02-fog-wipe) |
+
+Output is 1920×1080 landscape or 1080×1920 portrait at 30 fps, with a centered crop by default. You can add a local sound effect. The small GIFs are cropped and silent. Open the MP4 for the full frame and audio. The editor does not automatically identify objects, find highlights or transcribe speech.
+
+## Quick start
+
+Install Python 3.9+, FFmpeg with `libx264`, `aac` and `prores_ks`, and ffprobe. From the repository root, run:
+
+```bash
+python3 -m pip install -r skills/edit-video/requirements.txt
+python3 skills/edit-video/scripts/edit.py doctor
+python3 skills/edit-video/scripts/edit.py styles
+python3 skills/edit-video/scripts/edit.py preview examples/first-run.json --work work-demo
+```
+
+Open **work-demo/preview.mp4**. This test cuts the included *Departure* clip into two shots and rejoins them in order. Check the cut and audio. You don't need your own footage for this step. Some terminal messages are in Chinese.
+
+### Doodle reveal
+
+Save a landscape clip at least four seconds long as `media/travel.mp4`, then run:
+
+```bash
+python3 skills/edit-video/scripts/edit.py preview examples/doodle.json --work work-trip
+```
+
+In `work-trip/` you'll find:
+
+- `preview.mp4` — check that the title is legible, the crop keeps the subject in frame and the sound carries through the cuts.
+- `overlay.mov` — place the transparent doodle layer above the video in your editor using normal blending. No background, sound or keying needed.
+- `review.json` — source dimensions, selected ranges, planned duration, version and file checksums.
+
+### Fog wipe
+
+Save your video as `media/meadow.mp4`. Change the title and cut points in [mist.json](examples/mist.json). The example uses 12.9–16.9 seconds. For a shorter clip, choose another four-second range, such as 0–4.
+
+```bash
+python3 skills/edit-video/scripts/edit.py preview examples/mist.json --work work-mist
+```
+
+The footage plays inside the letters from the start. The wipe moves left to right. The glass layer uses the first frame of the selected shot, so align the MOV with that frame. Regenerate it when you change the source, in point or crop.
+
+### Shatter title
+
+Save a landscape clip at least seven seconds long as `media/surf.mp4`. Edit `title`, `in` and `out` in [shatter.json](examples/shatter.json).
+
+```bash
+python3 skills/edit-video/scripts/edit.py preview examples/shatter.json --work work-shatter
+```
+
+Choose a bright, moving subject behind the letters. The MOV contains only a black mask with transparency, so you can reuse it over other footage. The effect starts at the beginning of the timeline. To use it as an outro, process the last four seconds separately.
+
+### Color grading
+
+Use at least four seconds of SDR BT.709 footage. These commands start at the beginning and default to `natural` at strength 0.75. For the look in *Golden Wake*, set `"look": "golden"` and `"strength": 0.95` at the top level of the JSON before previewing.
+
+```bash
+python3 skills/edit-video/scripts/edit.py init look.json media/travel.mp4 --style multiply
+python3 skills/edit-video/scripts/edit.py preview look.json --work work-look
+```
+
+Compare both sides in `work-look/comparison.mp4`, then inspect the full frame in `work-look/preview.mp4`. Reduce the strength if the shot is already dark. The final export contains only the graded image, without the split screen or labels.
+
+### Track and pixelate a moving object
+
+Run the first two commands. Adjust the cut points and framing in the JSON, then run the third command.
+
+```bash
+python3 -m pip install -r skills/edit-video/requirements-mosaic.txt
+python3 skills/edit-video/scripts/edit.py init mask.json media/travel.mp4 --style mosaic
+python3 skills/edit-video/scripts/edit.py pick mask.json --shot 1 --output pick.html
+```
+
+Open `pick.html` locally in a browser. Drag a box around the target and copy the resulting array into the first shot's `targets`. **Do not share the page. It contains an unmasked frame.**
+
+```bash
+python3 skills/edit-video/scripts/edit.py preview mask.json --work work-mask
+```
+
+Check every frame. [Correct the box at a specific frame](skills/edit-video/references/timeline.en.md#m01-tracking-mosaic) if the tracker drifts. The [kettle lid](examples/mosaic.json) is just an example. Select a new region for each new clip. Tracking is not a guarantee of privacy.
+
+### Cut multiple clips and export
+
+Create a project, then edit each shot's `in` and `out` in seconds before previewing. See the [timeline reference](skills/edit-video/references/timeline.en.md) for all settings.
+
+```bash
+python3 skills/edit-video/scripts/edit.py init trip.json media/road.mp4 media/lake.mp4 --ratio 9:16 --style doodle
+python3 skills/edit-video/scripts/edit.py preview trip.json --work work-v1
+```
+
+Watch the preview. Only after you approve this version, run:
+
+```bash
+python3 skills/edit-video/scripts/edit.py export trip.json --work work-v1 --approved
+```
+
+The result is `work-v1/final.mp4`. If you change the settings, inputs, template or rendering code, preview again in a new directory. The editor does not overwrite your originals or publish your videos.
+
+## Install the skill
+
+Clone or download this repository. Copy the entire [skills/edit-video](skills/edit-video) folder into your Codex skills directory (usually `~/.codex/skills/`), then run the dependency checks above. Alternatively, ask an assistant that can install local skills:
+
+> Install skills/edit-video from https://github.com/zhengkai400/video-edit-director. Check Python, FFmpeg and ffprobe, then list the available styles. Don't upload my footage.
+
+Try one of these prompts:
+
+> Use $edit-video to add the D02 fog wipe to my flower field clip. Title it Daily Vlog, keep the original audio and show me four seconds first.
+
+> Use $edit-video to pixelate the moving kettle lid, not the whole kettle. Preview four seconds. If tracking fails, stop and tell me which frame needs correction.
+
+> Use $edit-video to cut my two travel clips. Take seconds 2–7 from the first and 0–3 from the second. Use landscape, D01 and the title On the Road. Keep the location sound and show me four seconds first.
+
+> Use $edit-video to cut two interviews together in portrait. Keep the audio from the first clip and mute the second. Tell me first if the crop would cut off a face.
+
+> Use $edit-video to try G01 on my lake footage with the golden look at 0.95 strength. Keep the audio. Show me the same frame before and after, then a four-second side-by-side preview.
+
+## Add a technique
+
+Share a short reference you have permission to share. Describe the timing, where the transition starts and ends, and which part of the shot must stay visible. Each technique gets a stable ID, a sample configuration, a test clip and review criteria. See the [contributor guide](docs/add-technique.en.md).
+
+The project structure was inspired by [Stickman Video Director](https://github.com/doorlessai/stickman-video-director). This independent project edits existing footage and does not use that project's animation engine.
+
+[MIT license for code](LICENSE) · [Separate credits and terms for sample media](examples/CREDITS.en.md)

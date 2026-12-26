@@ -1,0 +1,75 @@
+# Timeline reference
+
+[简体中文](timeline.md) · **English**
+
+Save your project as UTF-8 JSON. Use absolute paths or paths relative to the project JSON, not the current working directory. The editor reads local files only.
+
+```json
+{
+  "style": "doodle",
+  "ratio": "16:9",
+  "title": "My Vlog",
+  "shots": [
+    {"file": "road.mp4", "in": 0.5, "out": 4.5},
+    {"file": "lake.mp4", "in": 2, "out": 5, "mute": true}
+  ]
+}
+```
+
+- **Cuts and sound.** Shots play in array order with hard cuts. Set `in` (default: 0) and `out` (default: end of file) in seconds. Fractional times round to the nearest frame at 30 fps. The timeline must run for at least four seconds. The editor keeps the first audio track by default and inserts silence for shots without audio. Use `"mute": true` to silence a shot.
+- **Framing.** Set `ratio` to `16:9` (1920×1080) or `9:16` (1080×1920). The default crop is centered. If there is extra width, set `crop_x` per shot from 0 (left) through 0.5 (center) to 1 (right). Both sides of a comparison use the same framing. Check that the crop keeps your subject in view. It does not track the subject, and upscaling adds no detail. Use standard SDR footage; there is no separate HDR grading workflow.
+- **Cuts and doodles.** Choose `clean` for cuts and sound only. The `doodle` overlay covers the first four seconds without adding time. The handwritten characters 出发 (“Departure”) appear at 0–1.33 s. Broad strokes follow at 1.46–2.56 s, the mask expands at 2.56–3.49 s, and the title rises at about 3.11 s. The overlay ends at 4 s.
+- **Doodle title.** The top-level `title` controls the title at the end of the intro. It defaults to `My Vlog`; set it to `""` to hide it. For Chinese text, specify a compatible font, e.g. `"font": "fonts/your-font.ttf"`. The opening handwriting comes from `assets/strokes.svg`, not `title`. Use one path per stroke, `data-in` and `data-out` in seconds, and explicit absolute M/L/Q/C/Z commands only.
+- **Sound effects.** Add `"sfx": "pen.wav"` at the top level to mix in the first four seconds of a local sound effect at gain 0.5, starting at time zero. Omit it for no extra sound. The editor does not fetch sound effects or songs.
+- **Review.** `review.json` records input digests, source dimensions, planned duration and output hashes. If an input file, project JSON, template script or graphic changes, preview again in a new directory. These checks help avoid version mix-ups; they do not verify identity or consent.
+
+## G01 Multiply grading
+
+- Set `"style": "multiply"`. The optional top-level `strength` ranges from 0 (no grade) to 1 (full multiply) and defaults to 0.75. Try `"strength": 0.95` for a stronger look. Cuts, cropping and frame-rate conversion still apply at zero. Strength does not affect volume. The grade applies to the whole timeline, not just the first four seconds.
+- The top-level `look` applies only to `multiply`. The default, `natural`, uses a neutral second layer. With `golden`, each channel on that layer combines 20% of the original channel with 80% BT.709 luma. Separate red, green and blue curves give highlights a warm golden tone and shadows a cool blue tone. This is a creative grade, not automatic exposure correction. At higher strengths, check skin tones, shadow detail and gradients on water.
+- Use **SDR BT.709 only**. The editor rejects conflicting color primaries, matrix or transfer tags. It treats untagged inputs as BT.709 and cannot reliably detect untagged HDR. For high contrast, backlit portraits or night scenes, try 0.3–0.5 first. Reduce strength further or use `clean` if you lose detail in hands, hair or dark fabric.
+- The editor splits the source into two synchronized streams. The second layer enhances luma detail over 5×5 and 13×13 neighborhoods, then applies the selected curves. Both streams convert to full-range 16-bit planar RGB. For each normalized channel the result is `source × (1 − strength + strength × layer)`. The output converts back to limited-range BT.709 YUV 4:2:0. Strength controls this blend and need not match a slider in another editor.
+- `preview.mp4` shows the grade alone. `comparison.mp4` shows **before on the left, after on the right** throughout. Each side keeps the same cuts and framing without extra cropping or stretching. Landscape comparisons are 3840×1080; portrait comparisons are 2160×1920. Only the comparison has labels. They fall back to BEFORE / AFTER if no suitable Chinese font is available. Set the top-level `font` to specify a Chinese font. Both previews use the same mix and have separate checksums. The final export shows only the graded video without labels.
+
+## M01 Tracking mosaic
+
+**Select a region first.** You can track a moving kettle lid, a logo on a backpack or a document in someone's hand. The tracker uses texture inside your selection. It does not classify objects or automatically find every face in a video. The mask is rectangular and does not trace contours.
+
+Run these commands from the skill directory:
+
+1. Install the dependencies in `requirements-mosaic.txt` and initialize a project with `--style mosaic`. Use SDR BT.709 footage. Set the in-point and framing for each shot, and choose the project aspect ratio before selecting targets.
+2. Run `python3 scripts/edit.py pick mask.json --shot 1 --output pick.html`. Open the offline page and drag a box around each target, including as little background as possible. **The page contains unmasked footage. Do not upload it.** Copy the array into the shot's `targets` field. Select 1–8 targets per shot. Reselect them if the in-point, framing or aspect ratio changes.
+3. Run `python3 scripts/edit.py preview mask.json --work work-v1`. Check the MP4 and its matching CSV. The editor stops if targets are missing or it detects unreliable tracking. A successful run does not guarantee coverage. Strong rotation, occlusion, objects leaving the frame, reflections, low texture and similar objects crossing paths can all cause drift.
+4. To correct frame 42 of shot 1, run `python3 scripts/edit.py pick mask.json --shot 1 --frame 42 --output fix-42.html`. Add the new `box` to the original target's `corrections`, then preview in a new directory. Corrections apply from that frame onward, not retroactively. At cuts or when a target leaves the frame, split the shot and select again.
+
+Here is the **value of `targets`** for two targets in a single shot, not a complete project:
+
+```json
+[
+  {"box": [100, 290, 150, 110], "pad": 0.2, "grid": [7, 5],
+   "corrections": [{"frame": 42, "box": [330, 296, 170, 122]}]},
+  {"box": [710, 145, 120, 125]}
+]
+```
+
+- Enter `[left, top, width, height]` in whole pixels on the cropped frame, measured from its top-left corner. The minimum box is 24×24. Frame numbers start at 0 for each shot on the 30 fps timeline, not in the camera original. Correction frames must be in strictly increasing order.
+- `pad` expands the mask on each side by a fraction of the box size (0–0.75, default 0.18) without changing the tracked area. `grid` specifies columns and rows (2–12 each, default 7×6). Smaller values make coarser blocks. Pixelation changes only the pixels inside the mask; it does not remove identifying information from audio or filenames.
+- The preview covers only the first four seconds. Export only after explicit approval, then review the entire video frame by frame before sharing. If missed coverage is unacceptable, use an opaque mask and check every frame manually.
+
+## T01 Shatter title
+
+Use this effect for an ending or a standalone title. The picture breaks apart from left to right over four seconds. At the end, the footage keeps moving inside the letters against black. The editor also exports a four-second ProRes 4444 MOV with alpha. To reuse it, place it above your footage with matching dimensions and normal blending. No chroma key is needed. The effect does not freeze, zoom or rearrange the underlying footage.
+
+- Set `"style": "shatter"` and a top-level `title`, e.g. `"潮汐"`. An empty string ends on solid black. Keep the title short: long text scales down to fit. Use a local bold font. Defaults vary by computer; for Chinese text, set `font` to a TTF, OTF or TTC file that includes the required glyphs. Check the license and do not distribute the font file.
+- The example uses 3–7 s of `media/surf.mp4`. Adjust the path and times for your own footage. Both 16:9 and 9:16 work. Choose a shot with bright, high-contrast motion near the center, where the letters will appear. The source sound stays by default. Use `sfx` for a local sound effect.
+- The effect starts at **project time zero**, not automatically at the last shot. The first gap opens around 0.33 s, the break reaches the middle at 2 s and the pieces clear by 3.57 s. On timelines longer than four seconds, the final cutout mask stays over the moving footage. To apply it only at the end, process the last four seconds separately or place the exported overlay there.
+- A fixed seed generates irregular polygons that flip, shift and shrink independently. The pieces and letters define transparent regions in a black mask, revealing the same frame underneath. The title is not a white subtitle. No stock shatter matte is needed.
+
+## D02 Fog wipe
+
+The moving footage first appears inside the letters. Rounded strokes wipe the glass back and forth from left to right, then the opening expands to fill the frame. The footage plays from time zero. Only the fogged glass uses the first frame. This works with landscapes, everyday scenes, people in motion and other subjects.
+
+- Set `"style": "mist"` at the top level. Choose the project ratio and the first shot's `in`, `out` and `crop_x` first. Ideally, the first shot lasts at least four seconds, with contrasting colors and a subject moving toward the center. Landscape and portrait are both supported.
+- Use a short, single-line `title` (for example, a few English words or 2–6 Chinese characters). Set `font` to a local font path if needed. An empty string keeps the wipe but hides the title. The letters reveal the video directly, without white text, green-screen footage or keying fringes. If the title is hard to read, adjust the framing or in-point, or try a bolder font.
+- Wiping starts around 0.67 s. The last stroke ends at 3.06 s, then only the mask expands. The frame is clear by about 3.6 s. The intro adds no time and preserves the original motion. The source audio stays by default. Use `sfx` for your own wiping sound.
+- `preview.mp4` shows the four-second composite. `overlay.mov` is a four-second ProRes 4444 file with alpha, droplets and a blurred background derived from the first frame. **Use it only with the matching shot, crop and start time.** Generate a new preview when you change footage. Do not share overlays that contain private imagery. Fog is not a privacy mask.

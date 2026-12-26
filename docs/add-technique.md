@@ -1,12 +1,24 @@
 # 新增剪法：从教程到独立模板
 
+[English](add-technique.en.md)
+
 先分清 **要学的剪法** 与 **用于演示的素材**。比如 D01 学的是「手写窗口 → 粗笔涂抹 → 铺满画面 → 片名」，不是固定某一条公路。
 
 1. **登记时间点。** 以成品窗口为准，记录每个动作的起点、终点、遮罩边界、声音落点。注明参考素材来源。不要把剪辑软件界面当成样片。
 2. **选择扩展位置。** 只改变取段顺序、静音和节奏时，可以直接写示例 JSON。需要四秒透明效果时，在 `skills/edit-video/scripts/` 中新增独立模块，照着 `doodle.py` 实现下列接口。需要改变镜头时长或整片结构时应另加时间线能力，不要硬塞进透明层。
-3. **注册。** 在 `scripts/techniques.py` 中增加项目键与编号。例如给下一款开场分配 D02，新建模块时把它的模块名填在第三个参数。保留既有键和编号，不从用户的 JSON 导入任意代码。运行 `python3 skills/edit-video/scripts/edit.py styles` 核对。
+3. **注册。** 在 `skills/edit-video/scripts/techniques.py` 中增加项目键与编号。例如，D02 已用于水雾擦除开场，下一款开场可用 D03。将图层模块名传给 `overlay_module`。保留既有键和编号，不从用户的 JSON 导入任意代码。运行 `python3 skills/edit-video/scripts/edit.py styles` 核对。
 4. **实测。** 对照下方检查项，先做四秒动作测试。视觉通过且用户明确同意后才用于长片。不要用自动化测试冒充主观审片。
-5. **提交。** 一起提交代码、所需矢量资产、可读参数说明、测试、示例 JSON、获授权的四秒样片和来源。将新样片按精确文件名加入 .gitignore 白名单。避免把个人文件名、绝对路径、字体文件、下载凭证或未剪辑原片写入仓库。
+5. **提交。** 一起提交代码、所需矢量资产、可读参数说明、测试、示例 JSON、获授权的四秒样片和来源。将新样片按精确文件名加入 `.gitignore` 白名单。避免把个人文件名、绝对路径、字体文件、下载凭证或未剪辑原片写入仓库。
+
+## 同步中英文说明
+
+每次新增或修改技巧时，检查以下三组文档。中英文版共用同一份样片、动图和示例 JSON，编号、参数、时间点和授权范围必须一致。
+
+| 内容 | 简体中文 | English |
+| --- | --- | --- |
+| 首页小窗、技巧表与用法 | [README.md](../README.md) | [README.en.md](../README.en.md) |
+| 时间线参数与限制 | [timeline.md](../skills/edit-video/references/timeline.md) | [timeline.en.md](../skills/edit-video/references/timeline.en.md) |
+| 素材与声音署名 | [CREDITS.md](../examples/CREDITS.md) | [CREDITS.en.md](../examples/CREDITS.en.md) |
 
 ## 首页小窗
 
@@ -14,7 +26,7 @@
 
 ## 四秒图层接口
 
-`make_overlay(path, width, height, fps, title, font, ffmpeg)` 写出恰好 4 秒的带透明通道 ProRes 4444 MOV。输入是空闲输出路径、像素宽高、帧率、标题（空字符串表示关闭）、可选字体路径和 FFmpeg 程序。底片不传给这个函数，因而换视频无需重做轨迹。需要专属参数时，同步补充 JSON 校验和说明。其余部分复用取段、混音、合成、审批和校验。
+`make_overlay(path, width, height, fps, title, font, ffmpeg)` 写出恰好 4 秒的带透明通道 ProRes 4444 MOV。输入是空闲输出路径、像素宽高、帧率、标题（空字符串表示关闭）、可选字体路径和 FFmpeg 程序。默认不传底片，D01 与 T01 的轨迹不依赖源视频。对依赖首帧的模块（如 D02），注册时设 `needs_first_frame=True`，函数再接收关键字参数 `first_frame`（按入点、比例与裁切提取的 RGB 图像），换片要重新生成。需要专属参数时，同步补充 JSON 校验和说明。其余部分复用取段、混音、合成、审批和校验。
 
 ## 整条时间线调色接口
 

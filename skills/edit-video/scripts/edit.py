@@ -172,6 +172,20 @@ def video_filter(size, crop_x, count, scale_options=""):
             f"trim=end_frame={count},setpts=N/({FPS}*TB)")
 
 
+def first_image(shot, size):
+    """Use the same in-point, fps, fit and crop as the final composition."""
+    from PIL import Image
+    path, start, _, _, _, _, crop = shot
+    raw = subprocess.check_output([
+        FF, "-v", "error", "-nostdin", "-xerror", "-protocol_whitelist", "file",
+        "-ss", str(start), "-i", str(path), "-map", "0:v:0", "-an",
+        "-vf", video_filter(size, crop, 1), "-frames:v", "1",
+        "-pix_fmt", "rgb24", "-f", "rawvideo", "-"])
+    if len(raw) != size[0]*size[1]*3:
+        fail("无法提取首个镜头的起始帧，请检查取段和视频格式。")
+    return Image.frombytes("RGB", size, raw)
+
+
 def pick(args):
     cfg, shots, _, _ = project(args.project.resolve(strict=True), picking=True)
     if not 1 <= args.shot <= len(shots):
@@ -324,7 +338,11 @@ def render(args):
             overlay = (folder if release else tmp) / "overlay.mov"
             if not release:
                 make_overlay = import_module(module).make_overlay
-                make_overlay(overlay, *size, FPS, cfg.get("title", "My Vlog"), cfg.get("font"), FF)
+                extra = {}
+                if technique.needs_first_frame:
+                    extra["first_frame"] = first_image(shots[0], size)
+                make_overlay(overlay, *size, FPS, cfg.get("title", "My Vlog"),
+                             cfg.get("font"), FF, **extra)
                 outputs.append("overlay.mov")
         comparison = tmp / "comparison.mp4" if technique.grade_module and not release else None
         compose(cfg, shots, length, overlay, tmp / name, comparison)

@@ -1,5 +1,7 @@
 # 样片与素材来源 / Sample credits
 
+**简体中文** · [English](CREDITS.en.md)
+
 ## D01 · 出发
 
 [4 秒有声 MP4](departure.mp4) 与 [README 无声 GIF](../docs/departure.gif) 是完成剪辑的演示作品，**不在代码 MIT 许可范围内**。请勿将演示文件或其中的第三方镜头当作 MIT 素材库分发。需要原素材时，请访问下列作品页并适用其各自许可。
@@ -45,6 +47,16 @@ The finished MP4 and GIF are demonstration media, not MIT-licensed stock footage
 - 原镜头无声。海浪环境声与碎裂声由 OpenAI Sound 分别生成，调整时序、声像和动态后混合，没有配乐。独立音轨不随仓库分发。
 - 复现画面请自行取得对应素材并放在 `media/surf.mp4`。示例配置默认保留素材原声；可通过 `sfx` 指定自己的音效。换机字体可能不同，见[文字与图层说明](../skills/edit-video/references/timeline.md#t01-画面破碎)。
 - MP4 SHA-256：`e9dc9a6b831a880e5e733c1cd997dfb56e48dd04fba3a927a09bc9cdaf372b1c`。
+
+## D02 · Daily Vlog
+
+[4 秒有声 MP4](mist.mp4) · [小窗动图](../docs/mist.gif) · [示例配置](mist.json)
+
+- 镜头：[Mixkit · Girl dancing happily in a field of flowers](https://mixkit.co/free-stock-video/girl-dancing-happily-in-a-field-of-flowers-4702/)，作品页标注 [Mixkit Stock Video Free License](https://mixkit.co/license/#videoFree)。取 1920×1080、30000/1001 fps 版本的 12.9–16.9 秒。成品为 1920×1080、30 fps。演示 MP4 和 GIF 不属于代码的 MIT 许可，不能作为素材库分发。
+- 剪法参考悦悦学剪辑的水雾擦除开场演示。程序用镜头首帧生成雾面和水滴，先透过片名看见正在播放的花田，再由左向右擦开。片名使用本机 Arial Black。未打包教程、原始镜头或字体文件。
+- 原片无声。花田环境声和擦玻璃拟音由 OpenAI Sound 生成，按擦拭动作剪接、调速和混音。没有配乐，独立音轨不随仓库分发。
+- 复现画面请自行取得对应素材并放在 `media/meadow.mp4`。示例配置默认保留自备素材原声，可用 `sfx` 指定音效。换片后需重新生成雾面，详见[水雾擦除用法](../skills/edit-video/references/timeline.md#d02-水雾擦除开场)。
+- MP4 SHA-256：`cbbdbe35ce851013fad6ea57bab8320330e9877f7129b4f23e34794519a8a03a`。
 
 ## 基础拼接测试 · 从山到湖
 

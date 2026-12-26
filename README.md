@@ -1,8 +1,12 @@
+**简体中文** · [English](README.en.md)
+
 ![Video Edit Director · 先看四秒，再剪全片](docs/cover.svg)
 
 # Video Edit Director · 剪辑导演
 
-把本地视频交给 AI，先看 **4 秒试剪**，满意后再剪全片。可作为 Codex 技能使用，也可直接在终端运行。素材在本机处理，渲染脚本不需要 API 密钥。
+先看 **4 秒试剪**，满意后再导出全片。用 Codex 技能或命令行剪辑本地视频，渲染无需 API 密钥。
+
+Preview the first **four seconds** before exporting your edit. Runs locally in Codex or from the command line. [Read the English guide →](README.en.md)
 
 **[样片预览](#样片预览) · [直接试用](#直接试用) · [安装技能](#安装技能) · [添加新剪法](docs/add-technique.md)**
 
@@ -34,6 +38,11 @@
 <a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/shatter.mp4"><img src="docs/shatter.gif" width="240" height="180" alt="海浪画面从左向右碎开，浪花继续在 WILD TIDE 字形中流动"></a><br>
 <a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/shatter.mp4">WILD TIDE</a> · <a href="examples/shatter.json">配置</a>
 </td>
+<td width="240" align="center" valign="top">
+<strong>D02 · 水雾擦除开场</strong><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/mist.mp4"><img src="docs/mist.gif" width="240" height="180" alt="透过 Daily Vlog 字形看见花田，水雾从左向右擦开，露出正在转身的人物"></a><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/mist.mp4">Daily Vlog</a> · <a href="examples/mist.json">配置</a>
+</td>
 </tr>
 </table>
 
@@ -45,6 +54,7 @@
 | **G01** `multiply` | 自然叠底或金色冷暖调色，适合偏灰的外景。左为原片，右为调色后 | 纯调色 MP4 + 左右对比 MP4 · [调色说明](skills/edit-video/references/timeline.md#g01-正片叠底) |
 | **M01** `mosaic` | 在画面上框选物体或局部，跟随位置和大小打码；目标不限类别 | MP4 + 每帧遮罩坐标 CSV · [框选与纠偏](skills/edit-video/references/timeline.md#m01-移动马赛克) |
 | **T01** `shatter` | 画面由左向右碎开，最后让视频在黑底片名字形中继续播放 | MP4 + 透明 MOV · [示例配置](examples/shatter.json) · [画面破碎](skills/edit-video/references/timeline.md#t01-画面破碎) |
+| **D02** `mist` | 起雾的玻璃上，先透出动态片名，再擦开整幅画面 | MP4 + 对应镜头的透明 MOV · [示例配置](examples/mist.json) · [用法](skills/edit-video/references/timeline.md#d02-水雾擦除开场) |
 
 横屏 1920×1080、竖屏 1080×1920，默认居中裁切，30 fps。支持指定本地开场音效。M01 跟随用户框选的区域，不自动识别物体类别、不自动找高光或识别语音。小窗为裁切预览。完整画幅及声音请看 MP4。
 
@@ -70,6 +80,14 @@ python3 skills/edit-video/scripts/edit.py preview examples/doodle.json --work wo
 - `preview.mp4`：检查字能否看清、画面是否裁到主体、声音是否接得上。
 - `overlay.mov`：单独使用时，把它叠在自己的视频轨上，正常混合，不需要抠黑。它不含背景和音效。
 - `review.json`：记录源片尺寸、取段、计划时长、版本和文件校验值。
+
+**制作水雾开场：** 把视频放在 `media/meadow.mp4`。编辑 [示例配置](examples/mist.json) 中的片名和剪点，示例取 12.9–16.9 秒，若素材不足 16.9 秒，请选取完整的四秒，例如 0–4 秒。然后运行：
+
+```bash
+python3 skills/edit-video/scripts/edit.py preview examples/mist.json --work work-mist
+```
+
+画面从片名里透出来，水雾从左向右擦净。玻璃层按镜头的第一帧生成，更换视频或剪点后请重新生成。此处的 MOV 和原片起点要对齐。
 
 **制作破碎片名：** 把一段至少七秒的横屏视频放在 `media/surf.mp4`。编辑 [示例配置](examples/shatter.json) 中的 `title`、`in`、`out`，再运行：
 
@@ -120,6 +138,8 @@ python3 skills/edit-video/scripts/edit.py export trip.json --work work-v1 --appr
 > 请从 https://github.com/zhengkai400/video-edit-director 安装 skills/edit-video，检查 Python、FFmpeg 和 ffprobe，列出可用的剪法。不要上传我的素材。
 
 试试这样说：
+
+> 用 $edit-video 给花田视频做 D02 水雾擦除开场，片名用 Daily Vlog。保留原声，先给我看四秒。
 
 > 用 $edit-video 给移动的水壶盖打马赛克，不要遮住整把壶。先看四秒，如果跟丢了就停下来告诉我在哪一帧。
 
