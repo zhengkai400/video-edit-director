@@ -1,4 +1,4 @@
-"""Video Edit Director: deterministic local cuts with a separate, reviewable intro."""
+"""本地剪辑：先预览四秒（D04 开屏快闪五秒），确认后再导出全片。"""
 import argparse
 import hashlib
 from importlib import import_module
@@ -78,9 +78,35 @@ def seconds(value):
     return value
 
 
+def intro_frames(cfg):
+    """Additional lead-in frames before the first video and its sound start."""
+    return cfg.get("flash_frames", cfg.get("paper_frames", [0]))[-1]
+
+
+def flash_inputs(cfg, base, sources):
+    from flash import timing
+    options = cfg.get("flash")
+    fields(options, ["cover", "photos", "axis", "step"])
+    if not isinstance(options.get("photos"), list) or not options["photos"] or not options.get("cover"):
+        fail("开屏快闪需要 flash.cover 封面和 flash.photos 照片列表。")
+    if options.get("axis", "y") not in ("x", "y") or seconds(options.get("step", .1)) <= 0:
+        fail("flash.axis 须为 x 或 y，flash.step 须为正数（秒）。")
+
+    def photo(value):
+        path = local(base, value)
+        sources[path] = None
+        return str(path)
+
+    options["cover"] = photo(options["cover"])
+    options["photos"] = [photo(value) for value in options["photos"]]
+    cfg["flash_frames"] = timing(options, FPS)
+    if not 0 < cfg["flash_frames"][0] < intro_frames(cfg) < TECHNIQUES["flash"].preview_seconds * FPS:
+        fail("开屏快闪须在五秒预览内露出正片，请减少照片或缩短每张时长。")
+
+
 def project(path, picking=False):
     cfg = load(path)
-    fields(cfg, ["style", "ratio", "title", "font", "shots", "sfx", "strength", "look", "paper"])
+    fields(cfg, ["style", "ratio", "title", "font", "shots", "sfx", "strength", "look", "paper", "flash"])
     if cfg.get("ratio") not in SIZES or cfg.get("style") not in STYLES:
         fail("可选 style：" + ", ".join(STYLES) + "；ratio：16:9 / 9:16。")
     grade = TECHNIQUES[cfg["style"]].grade_module
@@ -90,6 +116,8 @@ def project(path, picking=False):
         cfg["paper_frames"] = paper_timing(cfg.setdefault("paper", {}), FPS)
     elif "paper" in cfg:
         fail("只有撕纸开场支持 paper 配置。")
+    if "flash" in cfg and cfg["style"] != "flash":
+        fail("只有开屏快闪支持 flash 配置。")
     if picking and not tracker and cfg["style"] != "paper":
         fail("pick 仅用于移动马赛克和撕纸开场。")
     if grade:
@@ -144,10 +172,12 @@ def project(path, picking=False):
         if not cfg.get("title", "").strip():
             fail("文字穿梭需要非空片名。")
         total = timing[1][2]
-    if "paper_frames" in cfg:
-        total += cfg["paper_frames"][-1]
-    if total < WINDOW:
-        fail("镜头合计不足四秒。请换长一点的素材，不做定格补时。")
+    if cfg["style"] == "flash":
+        flash_inputs(cfg, base, sources)
+    total += intro_frames(cfg)
+    window = TECHNIQUES[cfg["style"]].preview_seconds
+    if total < window * FPS:
+        fail(f"时间轴不足 {window} 秒。请换长一点的素材，不做定格补时。")
     for key in ("font", "sfx"):
         if cfg.get(key) is not None:
             obj = local(base, cfg[key])
@@ -228,8 +258,8 @@ def compose(cfg, shots, length, overlay, target, comparison=None):
     tracker = import_module(tracker_name) if tracker_name else None
     inputs, filters, pins, jobs = [], [], [], []
     pair = TECHNIQUES[cfg["style"]].overlap_pair
-    # The paper overture is additional time. Do not skip the opening of the shot.
-    lead = cfg["paper_frames"][-1] if "paper_frames" in cfg else 0
+    # Keep the selected in point. An intro delays both picture and sound.
+    lead = intro_frames(cfg)
     left = length - lead
     for i, (path, start, count, audio, _, _, crop_x) in enumerate(shots):
         if not left:
@@ -277,14 +307,16 @@ def compose(cfg, shots, length, overlay, target, comparison=None):
         v = import_module(grade).make_grade(filters, v, cfg["strength"], cfg["look"])
     if overlay is not None:
         inputs += ["-i", str(overlay)]
-        # A reveal disappears after four seconds; a closing matte keeps the title open.
+        # A reveal disappears at EOF; a closing matte keeps the title open.
         eof = "repeat:repeatlast=1" if TECHNIQUES[cfg["style"]].hold_overlay else "pass:repeatlast=0"
         filters.append(f"[{v}][{n}:v:0]overlay=eof_action={eof}:format=yuv420[styled]")
         v = "styled"
         n += 1
     if cfg.get("sfx"):
-        inputs += ["-protocol_whitelist", "file", "-t", "4", "-i", cfg["sfx"]]
-        filters.append(f"[{n}:a:0]aresample=48000,asetpts=PTS-STARTPTS,volume=0.5[fx]")
+        seconds_fx = TECHNIQUES[cfg["style"]].preview_seconds
+        inputs += ["-protocol_whitelist", "file", "-t", str(seconds_fx), "-i", cfg["sfx"]]
+        gain = 1.0 if cfg["style"] == "flash" else 0.5
+        filters.append(f"[{n}:a:0]aresample=48000,asetpts=PTS-STARTPTS,volume={gain}[fx]")
         filters.append("[live][fx]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95:latency=1[mix]")
         a = "mix"
     outputs = []
@@ -362,7 +394,7 @@ def render(args):
     note = "delivery.json" if release else "review.json"
     if any((folder / x).exists() for x in (name, note)):
         fail("拒绝覆盖成品或检查记录。")
-    length = total if release else WINDOW
+    length = total if release else technique.preview_seconds * FPS
     with tempfile.TemporaryDirectory(dir=folder) as temp:
         tmp = Path(temp)
         outputs = [name]
@@ -374,8 +406,8 @@ def render(args):
                 extra = {}
                 if technique.needs_first_frame:
                     extra["first_frame"] = first_image(shots[0], size)
-                if "paper_frames" in cfg:
-                    extra["options"] = cfg["paper"]
+                if intro_frames(cfg):
+                    extra["options"] = cfg[cfg["style"]]
                 if technique.overlap_pair:
                     src, start, count, _, _, _, crop = shots[0]
                     extra["foreground"] = [
@@ -402,9 +434,10 @@ def render(args):
             "outputs": {x: sha(tmp / x) for x in outputs},
             "status": "exported_after_confirmation" if release else "awaiting_user_review",
         }
-        if "paper_frames" in cfg:
-            report["paper_frames"] = cfg["paper_frames"]
-            report["intro_seconds"] = cfg["paper_frames"][-1]/FPS
+        if intro_frames(cfg):
+            key = cfg["style"] + "_frames"
+            report[key] = cfg[key]
+            report["intro_seconds"] = intro_frames(cfg) / FPS
         if technique.overlap_pair:
             report["overlap_seconds"] = WINDOW/FPS
             report["audio_crossfade"] = [2.4, 3.56]
@@ -457,7 +490,21 @@ def init(args):
         if len(shots) != 2 or not args.title.strip():
             fail("文字穿梭需要两段视频和非空片名。")
         shots[0]["out"] = WINDOW / FPS
-    save(args.project, {"ratio": args.ratio, "style": args.style, "title": args.title, "shots": shots})
+    cfg = {"ratio": args.ratio, "style": args.style, "title": args.title, "shots": shots}
+    if args.style == "flash":
+        if not args.cover or not args.photos:
+            fail("开屏快闪请指定 --cover 封面.jpg --photos 01.jpg 02.jpg …")
+        cfg["flash"] = {
+            "cover": os.path.relpath(local(Path.cwd(), args.cover), root),
+            "photos": [os.path.relpath(local(Path.cwd(), p), root) for p in args.photos],
+            "step": args.step if args.step is not None else .1,
+            "axis": args.axis or "y",
+        }
+        # Validate timings now but keep paths relative in the saved project.
+        flash_inputs({"flash": cfg["flash"].copy()}, root, {})
+    elif any(getattr(args, name, None) is not None for name in ("cover", "photos", "step", "axis")):
+        fail("--cover、--photos、--step、--axis 仅用于开屏快闪。")
+    save(args.project, cfg)
     print(args.project.resolve())
 
 
@@ -472,13 +519,18 @@ def main():
     start.add_argument("--style", choices=STYLES, default="doodle")
     start.add_argument("--ratio", choices=list(SIZES), default="16:9")
     start.add_argument("--title", default="My Vlog")
+    start.add_argument("--cover", help="D04 开屏封面图片")
+    start.add_argument("--photos", nargs="+", help="D04 快闪照片，按播放顺序指定")
+    start.add_argument("--step", type=float, help="D04 每张照片的秒数（默认 0.1）")
+    start.add_argument("--axis", choices=["x", "y"], help="D04 水平 x / 垂直 y 展开（默认 y）")
     select = sub.add_parser("pick", help="离线框选或撕纸描边，页面含原始画面")
     select.add_argument("project", type=Path)
     select.add_argument("--shot", type=int, default=1)
     select.add_argument("--frame", type=int, default=0)
     select.add_argument("--output", type=Path, required=True)
     for name in ("preview", "export"):
-        stage = sub.add_parser(name)
+        help_text = "预览四秒（D04 五秒）" if name == "preview" else "确认预览后导出完整时间轴"
+        stage = sub.add_parser(name, help=help_text, description=help_text)
         stage.add_argument("project", type=Path)
         stage.add_argument("--work", type=Path, required=True)
         if name == "export":

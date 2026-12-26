@@ -13,6 +13,7 @@ class Technique:
     hold_overlay: bool = False
     needs_first_frame: bool = False
     overlap_pair: bool = False
+    preview_seconds: int = 4
 
 
 TECHNIQUES = {
@@ -28,4 +29,6 @@ TECHNIQUES = {
                         overlay_module="portal", overlap_pair=True),
     "paper": Technique("D03", "撕纸开场 · 首帧分成四片，按拍点拼合后播放",
                        overlay_module="paper", needs_first_frame=True),
+    "flash": Technique("D04", "开屏快闪 · 照片快切、立体相册与标题入场",
+                       overlay_module="flash", needs_first_frame=True, preview_seconds=5),
 }

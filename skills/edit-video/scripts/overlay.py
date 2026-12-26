@@ -1,4 +1,4 @@
-"""Common transparent video writer for four-second effects."""
+"""Common transparent video writer for time-limited effects."""
 from pathlib import Path
 import shutil
 import subprocess
@@ -6,7 +6,7 @@ import tempfile
 
 
 def write_overlay(path, width, height, fps, frames, ffmpeg):
-    """Write a silent 4 s ProRes 4444 MOV with straight alpha; never overwrite."""
+    """Write a silent ProRes 4444 MOV with straight alpha; never overwrite."""
     if not all(isinstance(v, int) and v > 0 for v in (width, height, fps)):
         raise ValueError("width, height and fps must be positive integers")
     path = Path(path)

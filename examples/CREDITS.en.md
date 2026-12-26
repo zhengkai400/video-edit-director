@@ -83,3 +83,34 @@ Both clips are listed under the [Mixkit Stock Video Free License](https://mixkit
 - **Edit:** C01 cuts directly at 1.4 seconds without adding a transition, title or grade. The handwritten intro and split-screen comparison come from the input files. The second shot is center-cropped to landscape. Output: 1920×1080 at 30 fps.
 - **Purpose:** This is a basic cut test, not a separate gallery technique. The playback indicator and cut marker below the GIF do not appear in the MP4.
 - MP4 SHA-256: `45afc53b14726b0ef29f7c728c16b4134da88e154ecf143e2af40876c5014a86`.
+
+## D04 · Peaks to Coast
+
+[5-second MP4](flash.mp4) · [Silent GIF](../docs/flash.gif) · [Settings](flash.json)
+
+The finished edit and GIF are not covered by the code MIT license. Images 01–25 are individual stills from the following local clips, listed by sequence number and time in seconds. The source pages were recorded as [Mixkit Stock Video Free License](https://mixkit.co/license/#videoFree). No full stock files or individual stills are distributed.
+
+| Source | Photo number @ seconds |
+| --- | --- |
+| [Jeep in the road between nature](https://mixkit.co/free-stock-video/jeep-in-the-road-between-nature-2025/) | 01 @ 6.8, 12 @ 3.3 |
+| [A red sports car traveling along a curvy asphalt road](https://mixkit.co/free-stock-video/a-red-sports-car-traveling-along-a-curvy-asphalt-road-52427/) | 02 @ 0.1, 15 @ 6.3 |
+| [Traveling on an empty road covered in trees](https://mixkit.co/free-stock-video/traveling-on-an-empty-road-covered-in-trees-4852/) | 03 @ 0.55, 11 @ 4.48 |
+| [Aerial view of a road that crosses through nature](https://mixkit.co/free-stock-video/aerial-view-of-a-road-that-crosses-through-nature-41389/) | 04 @ 5.4 |
+| [Scenic highway with mountains and open sky](https://mixkit.co/free-stock-video/scenic-highway-with-mountains-and-open-sky-100341/) | 05 @ 3.1 |
+| [Highway in the middle of a mountain range](https://mixkit.co/free-stock-video/highway-in-the-middle-of-a-mountain-range-4633/) | 06 @ 12 |
+| [Time lapse of a green meadow](https://mixkit.co/free-stock-video/time-lapse-of-a-green-meadow-4070/) | 07 @ 1.1, 17 @ 19 |
+| [Landscape of a mountain range](https://mixkit.co/free-stock-video/landscape-of-a-mountain-range-4366/) | 08 @ 3.6 |
+| [Snowy mountains landscape](https://mixkit.co/free-stock-video/snowy-mountains-landscape-2602/) | 09 @ 10 |
+| [Girl dancing happily in a field of flowers](https://mixkit.co/free-stock-video/girl-dancing-happily-in-a-field-of-flowers-4702/) | 10 @ 16.61 |
+| [Man serving hot water in the forest](https://mixkit.co/free-stock-video/man-serving-hot-water-in-the-forest-2771/) | 13 @ 3.7 |
+| [People pouring a warm drink around a campfire](https://mixkit.co/free-stock-video/people-pouring-a-warm-drink-around-a-campfire-513/) | 14 @ 7.8 |
+| [Turquoise blue water bay from above](https://mixkit.co/free-stock-video/turquoise-blue-water-bay-from-above-5008/) | 16 @ 0.6, 19 @ 14.4 |
+| [Small boat in a great heavenly place](https://mixkit.co/free-stock-video/small-boat-in-a-great-heavenly-place-4997/) | 18 @ 13.9, 21 @ 2.3 |
+| [Waves coming to the beach](https://mixkit.co/free-stock-video/waves-coming-to-the-beach-5016/) | 20 @ 0.1 |
+| [Turquoise ocean background with foaming waves](https://mixkit.co/free-stock-video/turquoise-ocean-background-with-foaming-waves-2091/) | 22 @ 18.9 |
+| [Sunset from a peaceful beach](https://mixkit.co/free-stock-video/sunset-from-a-peaceful-beach-44496/) | 23 @ 7.3, 25 @ 0.3 |
+| [Stunning sunset seen from the sea](https://mixkit.co/free-stock-video/stunning-sunset-seen-from-the-sea-4119/) | 24 @ 0.4 |
+
+- The front card opens into *Waves coming to the beach* from 0.4 s. The poster, lettering and perspective animation were created for this edit. Technique reference: 悦悦学剪辑’s flash reveal tutorial. No tutorial audio, video or music was reused.
+- OpenAI Sound generated the camera clicks, bell and air effects. The edit times them to the 25 cuts, the orbit and the push. The portable example does not include the standalone sound effects or media.
+- MP4 SHA-256: `33a98a3e69b497c3f1284bcdcee810925e23c2ea9fd54aed8dfdca6653681082`

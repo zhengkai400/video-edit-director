@@ -16,11 +16,11 @@ Save your project as UTF-8 JSON. Use absolute paths or paths relative to the pro
 }
 ```
 
-- **Cuts and sound.** Shots play in array order with hard cuts. Set `in` (default: 0) and `out` (default: end of file) in seconds. Fractional times round to the nearest frame at 30 fps. The timeline must run for at least four seconds. The editor keeps the first audio track by default and inserts silence for shots without audio. Use `"mute": true` to silence a shot.
+- **Cuts and sound.** Shots play in array order with hard cuts. Set `in` (default: 0) and `out` (default: end of file) in seconds. Fractional times round to the nearest frame at 30 fps. The timeline, including any added intro, must run for at least four seconds (five for D04). The editor keeps the first audio track by default and inserts silence for shots without audio. Use `"mute": true` to silence a shot.
 - **Framing.** Set `ratio` to `16:9` (1920×1080) or `9:16` (1080×1920). The default crop is centered. If there is extra width, set `crop_x` per shot from 0 (left) through 0.5 (center) to 1 (right). Both sides of a comparison use the same framing. Check that the crop keeps your subject in view. It does not track the subject, and upscaling adds no detail. Use standard SDR footage; there is no separate HDR grading workflow.
 - **Cuts and doodles.** Choose `clean` for cuts and sound only. The `doodle` overlay covers the first four seconds without adding time. The handwritten characters 出发 (“Departure”) appear at 0–1.33 s. Broad strokes follow at 1.46–2.56 s, the mask expands at 2.56–3.49 s, and the title rises at about 3.11 s. The overlay ends at 4 s.
 - **Doodle title.** The top-level `title` controls the title at the end of the intro. It defaults to `My Vlog`; set it to `""` to hide it. For Chinese text, specify a compatible font, e.g. `"font": "fonts/your-font.ttf"`. The opening handwriting comes from `assets/strokes.svg`, not `title`. Use one path per stroke, `data-in` and `data-out` in seconds, and explicit absolute M/L/Q/C/Z commands only.
-- **Sound effects.** Add `"sfx": "pen.wav"` at the top level to mix in the first four seconds of a local sound effect at gain 0.5, starting at time zero. Omit it for no extra sound. The editor does not fetch sound effects or songs.
+- **Sound effects.** Add `"sfx": "pen.wav"` at the top level to mix in a local effect from time zero. D04 uses up to five seconds at gain 1.0; other styles use up to four seconds at gain 0.5. Omit it for no extra sound. The editor does not fetch sound effects or songs.
 - **Review.** `review.json` records input digests, source dimensions, planned duration and output hashes. If an input file, project JSON, template script or graphic changes, preview again in a new directory. These checks help avoid version mix-ups; they do not verify identity or consent.
 
 ## G01 Multiply grading
@@ -94,3 +94,24 @@ Set `"style": "paper"`. The editor takes the first frame **after trimming and cr
 - **Cut lines:** omit `paper.cuts` for a generic layout. The example follows one particular road. For other footage, run `pick` on shot 1, frame 0. Use the offline editor to trace the skyline from left to right and the sides of the foreground from top to bottom. Paste the result as the value of `paper.cuts`. The editor does not write to the project. Recheck the lines after changing the crop, in point or source.
 - Each of `sky`, `left` and `right` takes 2–64 normalized `[x,y]` pairs, measured from the top left. The skyline's x coordinates must increase from 0 to 1. Side y coordinates must increase and end at 1. Sides must not touch or cross. The central piece begins at the higher of the two side tips. Allow room for the rough paper edges.
 - **Privacy:** the HTML page and four-second ProRes 4444 overlay both contain your source image. Keep them local. When composing manually, place the overlay on black at time zero and start the video and its audio at cue five. The remaining overlay frames are transparent.
+
+## D04 Flash reveal
+
+Set `"style": "flash"`. The cover opens from the center, revealing a rapid sequence of photos. The photos form a rotating 3D carousel under a wavy outlined title. The first frame of the opening shot fills the screen, then the video and its sound start together at the selected in point.
+
+**Rapid image changes.** Warn viewers before playback. Choose photos of similar brightness and avoid alternating black and very bright frames. For a slower cut, use fewer photos and increase `step`.
+
+Run these commands from your workspace in Bash or Zsh. Set `CLI` to the local script path. Supply your own cover, photos named 01.jpg through 25.jpg and video. If your shell does not expand braces, list each photo path in order.
+
+```sh
+CLI="/path/to/edit-video/scripts/edit.py"
+python3 "$CLI" init trip.json media/beach.mp4 --style flash --title '旅行 Vlog' \
+  --cover media/cover.jpg --photos media/0{1..9}.jpg media/{10..25}.jpg --step 0.1 --axis y
+python3 "$CLI" preview trip.json --work work-flash
+```
+
+- **Images:** the top-level `flash` object requires `cover` (one image path) and `photos` (an ordered list of 2–60 paths). Use still JPEG, PNG or WebP images. The cover and rapid cuts use a centered crop that fills the frame. The carousel crops photos into landscape cards even in portrait projects. Check the framing. Supply video through the usual top-level `shots` array.
+- **Direction and speed:** `flash.axis` defaults to `"y"` (open up and down); `"x"` opens left and right. `flash.step` defaults to 0.1 seconds per photo and accepts 1/30 to 1.25 seconds. Round each photo to whole frames at 30 fps before multiplying: `split = round(step × 30) × photo count`. The rapid cuts must total **12–75 frames (0.4–2.5 seconds)**. Five photos at 0.5 seconds each also fill 2.5 seconds.
+- **Title:** top-level `title` defaults to `My Vlog`. With no `font` specified, `旅行 Vlog` and `旅行Vlog` use built-in hand lettering, so no font installation is needed. Use a single line of up to 24 characters for custom titles and set `font` to a local file if needed. An empty string hides the title.
+- **Timing:** frame numbers start at zero. The carousel and push-in take 61 frames. The intro adds `lead = split + 61` frames without skipping any source footage. For 25 photos at 0.1 seconds each, `review.json` reports `"flash_frames": [75, 136]`: the carousel begins at frame 75 and the first shot and its sound start at frame 136 (about 4.53 seconds). The five-second preview has 150 frames, so this example needs at least 14 frames of video. Set top-level `sfx` to add a local effect from time zero.
+- **Overlay:** the silent five-second ProRes 4444 `overlay.mov` **contains the cover, photos and first video frame**. It is not a generic mask. When compositing manually, place it over black at frame zero. Start the video and sound at frame `lead`, where the overlay becomes fully transparent. Keep private overlays offline. If you change any source or setting, preview again in a new directory.

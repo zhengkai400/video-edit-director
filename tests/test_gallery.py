@@ -68,4 +68,5 @@ class GalleryTest(unittest.TestCase):
                         self.assertEqual((gif.format, gif.size), ("GIF", (320, 240)))
                         self.assertTrue(gif.is_animated)
                         self.assertEqual(gif.info.get("loop"), 0)
-                        self.assertEqual(sum(f.info["duration"] for f in ImageSequence.Iterator(gif)), 4000)
+                        duration = sum(f.info["duration"] for f in ImageSequence.Iterator(gif))
+                        self.assertEqual(duration, 5000 if img["src"] == "docs/flash.gif" else 4000)

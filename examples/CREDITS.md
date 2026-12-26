@@ -83,3 +83,34 @@ The finished MP4 and GIF are demonstration media, not MIT-licensed stock footage
 - C01 在 1.4 秒直接切换，不额外加转场、标题或调色。手写开场和左右对比均来自输入文件。第二段按横屏居中裁切，MP4 为 1920×1080、30 fps。
 - 本例仅用于测试基础拼接，不作为独立技巧在首页展示。测试动图下方的播放位置与剪点仅作示意，不写入成片。
 - MP4 SHA-256：`45afc53b14726b0ef29f7c728c16b4134da88e154ecf143e2af40876c5014a86`。
+
+## D04 · 山海
+
+[5 秒有声 MP4](flash.mp4) · [无声动图](../docs/flash.gif) · [配置](flash.json)
+
+成品与动图不属于代码 MIT 许可。25 张快闪照片取自以下实拍，按照片编号和取帧秒数列出。本地留档的来源说明标注 [Mixkit Stock Video Free License](https://mixkit.co/license/#videoFree)。不随包分发原片及独立照片。
+
+| 实拍来源 | 照片编号 @ 秒 |
+| --- | --- |
+| [Jeep in the road between nature](https://mixkit.co/free-stock-video/jeep-in-the-road-between-nature-2025/) | 01 @ 6.8, 12 @ 3.3 |
+| [A red sports car traveling along a curvy asphalt road](https://mixkit.co/free-stock-video/a-red-sports-car-traveling-along-a-curvy-asphalt-road-52427/) | 02 @ 0.1, 15 @ 6.3 |
+| [Traveling on an empty road covered in trees](https://mixkit.co/free-stock-video/traveling-on-an-empty-road-covered-in-trees-4852/) | 03 @ 0.55, 11 @ 4.48 |
+| [Aerial view of a road that crosses through nature](https://mixkit.co/free-stock-video/aerial-view-of-a-road-that-crosses-through-nature-41389/) | 04 @ 5.4 |
+| [Scenic highway with mountains and open sky](https://mixkit.co/free-stock-video/scenic-highway-with-mountains-and-open-sky-100341/) | 05 @ 3.1 |
+| [Highway in the middle of a mountain range](https://mixkit.co/free-stock-video/highway-in-the-middle-of-a-mountain-range-4633/) | 06 @ 12 |
+| [Time lapse of a green meadow](https://mixkit.co/free-stock-video/time-lapse-of-a-green-meadow-4070/) | 07 @ 1.1, 17 @ 19 |
+| [Landscape of a mountain range](https://mixkit.co/free-stock-video/landscape-of-a-mountain-range-4366/) | 08 @ 3.6 |
+| [Snowy mountains landscape](https://mixkit.co/free-stock-video/snowy-mountains-landscape-2602/) | 09 @ 10 |
+| [Girl dancing happily in a field of flowers](https://mixkit.co/free-stock-video/girl-dancing-happily-in-a-field-of-flowers-4702/) | 10 @ 16.61 |
+| [Man serving hot water in the forest](https://mixkit.co/free-stock-video/man-serving-hot-water-in-the-forest-2771/) | 13 @ 3.7 |
+| [People pouring a warm drink around a campfire](https://mixkit.co/free-stock-video/people-pouring-a-warm-drink-around-a-campfire-513/) | 14 @ 7.8 |
+| [Turquoise blue water bay from above](https://mixkit.co/free-stock-video/turquoise-blue-water-bay-from-above-5008/) | 16 @ 0.6, 19 @ 14.4 |
+| [Small boat in a great heavenly place](https://mixkit.co/free-stock-video/small-boat-in-a-great-heavenly-place-4997/) | 18 @ 13.9, 21 @ 2.3 |
+| [Waves coming to the beach](https://mixkit.co/free-stock-video/waves-coming-to-the-beach-5016/) | 20 @ 0.1 |
+| [Turquoise ocean background with foaming waves](https://mixkit.co/free-stock-video/turquoise-ocean-background-with-foaming-waves-2091/) | 22 @ 18.9 |
+| [Sunset from a peaceful beach](https://mixkit.co/free-stock-video/sunset-from-a-peaceful-beach-44496/) | 23 @ 7.3, 25 @ 0.3 |
+| [Stunning sunset seen from the sea](https://mixkit.co/free-stock-video/stunning-sunset-seen-from-the-sea-4119/) | 24 @ 0.4 |
+
+- 正面卡片使用 *Waves coming to the beach* 在 0.4 秒入点的首帧，随后从该入点播放。票根封面、手绘字标和透视动画为本次制作。剪法参考悦悦学剪辑的开屏快闪教程，未使用教程画面、声音或配乐。
+- OpenAI Sound 生成快门、铃声与气流拟音，按 25 次切换、相册旋转和放大衔接重新剪接混音。公开示例不含独立音效或原片。
+- MP4 SHA-256: `33a98a3e69b497c3f1284bcdcee810925e23c2ea9fd54aed8dfdca6653681082`

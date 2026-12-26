@@ -6,9 +6,9 @@ Separate **the editing technique** from **the footage used to demonstrate it**. 
 
 1. **Mark the timing.** Watch the finished sequence, not the editor interface. Note where each action begins and ends, how the mask moves, and when each sound lands. Credit the reference.
 2. **Choose where to implement it.** For changes to shot order, muting or pacing, an example JSON file may be enough. For a four-second transparent effect, add a module under `skills/edit-video/scripts/` using `doodle.py` and the interface below as a guide. If a technique changes shot durations or restructures the edit, extend the timeline instead of forcing it into an overlay.
-3. **Register the technique.** Add a project key and ID in `skills/edit-video/scripts/techniques.py`. D03 is the torn paper intro, so D04 is available for the next opener. Pass the overlay module name as `overlay_module`. Preserve existing keys and IDs. Never import arbitrary code from user JSON. Verify the entry with `python3 skills/edit-video/scripts/edit.py styles`.
-4. **Review four seconds first.** Use the checklist below. Only apply the technique to a longer edit after visual review and explicit user approval. Automated tests cannot replace watching the preview.
-5. **Submit the complete example.** Include the code, required vector assets, parameter descriptions, tests, example JSON, a four-second sample you have permission to publish, and credits. Add an exception in `.gitignore` for the exact sample filename. Keep personal filenames, absolute paths, font files, download credentials and unedited source clips out of the repository.
+3. **Register the technique.** Add a project key and ID in `skills/edit-video/scripts/techniques.py`. D04 is the flash reveal, so D05 is available for the next opener. Pass the overlay module name as `overlay_module`. Preserve existing keys and IDs. Never import arbitrary code from user JSON. Verify the entry with `python3 skills/edit-video/scripts/edit.py styles`.
+4. **Review four seconds first (five for D04).** Use the checklist below. Only apply the technique to a longer edit after visual review and explicit user approval. Automated tests cannot replace watching the preview.
+5. **Submit the complete example.** Include the code, required vector assets, parameter descriptions, tests, example JSON, a sample you have permission to publish, and credits. Add an exception in `.gitignore` for the exact sample filename. Keep personal filenames, absolute paths, font files, download credentials and unedited source clips out of the repository.
 
 ## Keep both languages in sync
 
@@ -26,12 +26,12 @@ Show only approved, standalone techniques. Leave out basic features and splice t
 
 - Copy a gallery `<td>` in each README. Replace the ID, name, GIF, MP4, configuration link and alt text. After three cells, start a new `<tr>`.
 - Match D01: use a 320×240 GIF, set the image to `width="240" height="180"` and the cell to `width="240"`. Never stretch previews to fill a row.
-- Use a silent four-second loop that keeps the subject and text in view. Both the GIF and the sample title should link to the MP4. Mark the sample as silent if the source has no audio and you added no sound. Link the configuration to its JSON.
+- Use a silent four-second loop (five seconds for D04) that keeps the subject and text in view. Both the GIF and the sample title should link to the MP4. Mark the sample as silent if the source has no audio and you added no sound. Link the configuration to its JSON.
 - Check the GIFs, links, examples and credits before publishing.
 
-## Four-second overlay interface
+## Overlay interface
 
-`make_overlay(path, width, height, fps, title, font, ffmpeg)` writes exactly four seconds of ProRes 4444 MOV with an alpha channel. Pass an unused output path, pixel dimensions, frame rate, title (empty to disable), optional font path and FFmpeg executable.
+`make_overlay(path, width, height, fps, title, font, ffmpeg)` writes a ProRes 4444 MOV with an alpha channel for the registered preview_seconds (four by default; five for D04). Pass an unused output path, pixel dimensions, frame rate, title (empty to disable), optional font path and FFmpeg executable.
 
 D01 and T01 do not depend on the underlying footage, so the default call passes no source frame. For modules such as D02 and D03, register `needs_first_frame=True` and accept the keyword argument `first_frame`. This RGB image reflects the selected in-point, aspect ratio and crop. Regenerate the overlay when you change footage. Add JSON validation and documentation for any new parameters. Reuse the existing trimming, mixing, compositing, approval and verification steps.
 

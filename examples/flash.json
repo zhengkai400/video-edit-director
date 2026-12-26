@@ -1,0 +1,44 @@
+{
+  "style": "flash",
+  "ratio": "16:9",
+  "title": "旅行 Vlog",
+  "flash": {
+    "cover": "media/cover.jpg",
+    "photos": [
+      "media/01.jpg",
+      "media/02.jpg",
+      "media/03.jpg",
+      "media/04.jpg",
+      "media/05.jpg",
+      "media/06.jpg",
+      "media/07.jpg",
+      "media/08.jpg",
+      "media/09.jpg",
+      "media/10.jpg",
+      "media/11.jpg",
+      "media/12.jpg",
+      "media/13.jpg",
+      "media/14.jpg",
+      "media/15.jpg",
+      "media/16.jpg",
+      "media/17.jpg",
+      "media/18.jpg",
+      "media/19.jpg",
+      "media/20.jpg",
+      "media/21.jpg",
+      "media/22.jpg",
+      "media/23.jpg",
+      "media/24.jpg",
+      "media/25.jpg"
+    ],
+    "step": 0.1,
+    "axis": "y"
+  },
+  "shots": [
+    {
+      "file": "media/beach.mp4",
+      "in": 0.4,
+      "out": 4.4
+    }
+  ]
+}

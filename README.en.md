@@ -1,16 +1,16 @@
 [简体中文](README.md) · **English**
 
-![Video Edit Director — preview four seconds before editing the full video](docs/cover.svg)
+![Video Edit Director — preview the edit before exporting the full video](docs/cover.svg)
 
 # Video Edit Director
 
-Cut your own footage, preview the **first four seconds**, then decide whether to export the full video. Use it as a Codex skill or run the Python commands directly. Rendering stays on your machine and needs no API key.
+Cut your own footage, preview the **first four seconds** (five for D04), then decide whether to export the full video. Use it as a Codex skill or run the Python commands directly. Rendering stays on your machine and needs no API key.
 
 **[Sample gallery](#sample-gallery) · [Quick start](#quick-start) · [Install the skill](#install-the-skill) · [Add a technique](docs/add-technique.en.md)**
 
 ## Sample gallery
 
-Click a preview or title to watch the four-second MP4. **Config** opens its JSON settings. The kettle clip is silent. All other MP4s include sound. [Footage and sound credits](examples/CREDITS.en.md)
+Click a preview or title to watch the MP4. **D04 contains rapid photo cuts.** **Config** opens its JSON settings. The kettle clip is silent. All other MP4s include sound. [Footage and sound credits](examples/CREDITS.en.md)
 
 <table>
 <tr>
@@ -53,6 +53,11 @@ Click a preview or title to watch the four-second MP4. **Config** opens its JSON
 <a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/paper.mp4"><img src="docs/paper.gif" width="240" height="180" alt="Four torn scraps form a country road. The white edges disappear as the camera moves into the trees."></a><br>
 <a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/paper.mp4">Country Road</a> · <a href="examples/paper.json">Config</a>
 </td>
+<td width="240" align="center" valign="top">
+<strong>D04 · Flash reveal</strong><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/flash.mp4"><img src="docs/flash.gif" width="240" height="180" alt="A travel poster opens onto a photo montage. A rotating card fills the screen with moving waves."></a><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/flash.mp4">Peaks to Coast</a> · <a href="examples/flash.json">Config</a>
+</td>
 </tr>
 </table>
 
@@ -67,6 +72,7 @@ Click a preview or title to watch the four-second MP4. **Config** opens its JSON
 | **D02** `mist` | See the scene through letters on fogged glass, then watch the glass wipe clear. | MP4 and a transparent MOV specific to this shot · [Config](examples/mist.json) · [Settings](skills/edit-video/references/timeline.en.md#d02-fog-wipe) |
 | **T02** `portal` | The next shot plays inside the title. Fly through a stroke to enter the new scene. | MP4 and the first shot with alpha · [Config](examples/portal.json) · [Timing](skills/edit-video/references/timeline.en.md#t02-text-fly-through) |
 | **D03** `paper` | Assemble the first frame from four torn pieces, then play the shot from its in point. | MP4 and transparent MOV · [Config](examples/paper.json) · [Cuts and timing](skills/edit-video/references/timeline.en.md#d03-torn-paper-intro) |
+| **D04** `flash` | Split a poster, flip through photos and fly through a rotating card into live video. | 5 s MP4 + MOV · [Config](examples/flash.json) · [Timing](skills/edit-video/references/timeline.en.md#d04-flash-reveal) |
 
 Output is 1920×1080 landscape or 1080×1920 portrait at 30 fps, with a centered crop by default. You can add a local sound effect. The small GIFs are cropped and silent. Open the MP4 for the full frame and audio. The editor does not automatically identify objects, find highlights or transcribe speech.
 
@@ -137,6 +143,14 @@ python3 skills/edit-video/scripts/edit.py preview examples/paper.json --work wor
 ```
 
 Drag points along the skyline and the left and right edges of the foreground. Change `paper.order` or `paper.beats` to set the sequence and cue times. The page embeds your frame. Keep it private.
+
+### Flash reveal
+
+Supply your own cover, 25 photos in playback order and a video. Paths in [flash.json](examples/flash.json) are relative to the JSON: put `cover.jpg`, `01.jpg` through `25.jpg`, and `beach.mp4` (at least 4.4 s) in `examples/media/`. The handwritten “旅行 Vlog” title is included. Set `axis` to `x` to open sideways. Change `step` and the photo count together for slower cuts. The sample uses custom sound effects; the example keeps your own video audio when the card fills the screen.
+
+```bash
+python3 skills/edit-video/scripts/edit.py preview examples/flash.json --work work-flash
+```
 
 ### Color grading
 

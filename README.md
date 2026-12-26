@@ -1,18 +1,18 @@
 **简体中文** · [English](README.en.md)
 
-![Video Edit Director · 先看四秒，再剪全片](docs/cover.svg)
+![Video Edit Director · 先看样片，再剪全片](docs/cover.svg)
 
 # Video Edit Director · 剪辑导演
 
-先看 **4 秒试剪**，满意后再导出全片。用 Codex 技能或命令行剪辑本地视频，渲染无需 API 密钥。
+先看 **4 秒试剪**（D04 为 5 秒），满意后再导出全片。用 Codex 技能或命令行剪辑本地视频，渲染无需 API 密钥。
 
-Preview the first **four seconds** before exporting your edit. Runs locally in Codex or from the command line. [Read the English guide →](README.en.md)
+Preview the first **four seconds** (five for D04) before exporting your edit. Runs locally in Codex or from the command line. [Read the English guide →](README.en.md)
 
 **[样片预览](#样片预览) · [直接试用](#直接试用) · [安装技能](#安装技能) · [添加新剪法](docs/add-technique.md)**
 
 ## 样片预览
 
-点击动图查看 4 秒 MP4，点击「配置」查看参数。《水壶盖跟踪》为静音实拍，其余样片有声。[素材与声音来源](examples/CREDITS.md)
+点击动图查看 MP4。**D04 含快速切换画面**，点击「配置」查看参数。《水壶盖跟踪》为静音实拍，其余样片有声。[素材与声音来源](examples/CREDITS.md)
 
 <table>
 <tr>
@@ -55,6 +55,11 @@ Preview the first **four seconds** before exporting your edit. Runs locally in C
 <a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/paper.mp4"><img src="docs/paper.gif" width="240" height="180" alt="公路、左右两侧的树丛和天空依次拼合，白色撕边消失后沿林荫路前行。"></a><br>
 <a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/paper.mp4">林荫路</a> · <a href="examples/paper.json">配置</a>
 </td>
+<td width="240" align="center" valign="top">
+<strong>D04 · 开屏快闪</strong><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/flash.mp4"><img src="docs/flash.gif" width="240" height="180" alt="山海票根从中间打开，25 张旅行照快切，立体相册转到海浪，铺满画面接实拍。"></a><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/flash.mp4">山海</a> · <a href="examples/flash.json">配置</a>
+</td>
 </tr>
 </table>
 
@@ -69,6 +74,7 @@ Preview the first **four seconds** before exporting your edit. Runs locally in C
 | **D02** `mist` | 起雾的玻璃上，先透出动态片名，再擦开整幅画面 | MP4 + 对应镜头的透明 MOV · [示例配置](examples/mist.json) · [用法](skills/edit-video/references/timeline.md#d02-水雾擦除开场) |
 | **T02** `portal` | 第二个镜头先在片名内播放，再穿过一笔进入新场景 | MP4 + 第一镜头镂空 MOV · [示例配置](examples/portal.json) · [时间规则](skills/edit-video/references/timeline.md#t02-文字穿梭转场) |
 | **D03** `paper` | 将首帧分成四块，按拍点拼好后从原入点开始播放 | MP4 + 透明 MOV · [示例配置](examples/paper.json) · [描边和拍点](skills/edit-video/references/timeline.md#d03-撕纸开场) |
+| **D04** `flash` | 封面从中间打开，照片快切后进入立体相册，正面卡片放大接实拍 | 5 秒 MP4 + MOV · [配置](examples/flash.json) · [开屏参数](skills/edit-video/references/timeline.md#d04-开屏快闪) |
 
 横屏 1920×1080、竖屏 1080×1920，默认居中裁切，30 fps。支持指定本地开场音效。M01 跟随用户框选的区域，不自动识别物体类别、不自动找高光或识别语音。小窗为裁切预览。完整画幅及声音请看 MP4。
 
@@ -127,6 +133,12 @@ python3 skills/edit-video/scripts/edit.py preview examples/paper.json --work wor
 ```
 
 进场顺序和拍点分别用 `paper.order` 和 `paper.beats` 调整。选区页面内含原始画面，请勿分享。
+
+**开屏快闪：** 按[示例配置](examples/flash.json)，把自备封面 `cover.jpg`、按顺序命名的 `01.jpg` 至 `25.jpg` 和至少 4.4 秒的 `beach.mp4` 放进 `examples/media/`。内置手绘「旅行 Vlog」字标。把 `axis` 改成 `x` 可向左右展开；想放慢时，减少照片并调大 `step`。样片另配拟音，示例默认在卡片铺满后播放你的视频原声。
+
+```bash
+python3 skills/edit-video/scripts/edit.py preview examples/flash.json --work work-flash
+```
 
 **给自己的视频调色：** 换用一段至少 4 秒的 SDR BT.709 视频。下面的命令从片头开始，用默认强度 0.75。默认使用 `natural`，保留旧版效果。需要样片的金色调时，在 JSON 顶层添加 `"look": "golden"` 和 `"strength": 0.95`。
 
