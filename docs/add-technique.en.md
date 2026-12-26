@@ -7,27 +7,35 @@ Separate **the editing technique** from **the footage used to demonstrate it**. 
 1. **Mark the timing.** Watch the finished sequence, not the editor interface. Note where each action begins and ends, how the mask moves, and when each sound lands. Credit the reference.
 2. **Choose where to implement it.** For changes to shot order, muting or pacing, an example JSON file may be enough. For a four-second transparent effect, add a module under `skills/edit-video/scripts/` using `doodle.py` and the interface below as a guide. If a technique changes shot durations or restructures the edit, extend the timeline instead of forcing it into an overlay.
 3. **Register the technique.** Add a project key and ID in `skills/edit-video/scripts/techniques.py`. D04 is the flash reveal, so D05 is available for the next opener. Pass the overlay module name as `overlay_module`. Preserve existing keys and IDs. Never import arbitrary code from user JSON. Verify the entry with `python3 skills/edit-video/scripts/edit.py styles`.
-4. **Review four seconds first (five for D04).** Use the checklist below. Only apply the technique to a longer edit after visual review and explicit user approval. Automated tests cannot replace watching the preview.
+4. **Review the preview first.** Check the first four seconds by default, the first five for D04, or the last four for E01. Use the checklist below. Only apply the technique to a longer edit after visual review and explicit user approval. Automated tests cannot replace watching the preview.
 5. **Submit the complete example.** Include the code, required vector assets, parameter descriptions, tests, example JSON, a sample you have permission to publish, and credits. Add an exception in `.gitignore` for the exact sample filename. Keep personal filenames, absolute paths, font files, download credentials and unedited source clips out of the repository.
 
 ## Keep both languages in sync
 
-Check these three pairs of documents whenever you add or change a technique. Both versions should use the same MP4, GIF and example JSON. Match IDs, parameters, timing and license terms.
+When adding or updating a technique, check its category page, settings and credits in both languages. Both versions should use the same MP4, GIF and example JSON. Match IDs, parameters, timing and license terms.
 
 | Content | 简体中文 | English |
 | --- | --- | --- |
-| Gallery, technique table and usage | [README.md](../README.md) | [README.en.md](../README.en.md) |
+| Sample cards and instructions | `effects/<category>/README.md` | `effects/<category>/README.en.md` |
 | Timeline parameters and limitations | [timeline.md](../skills/edit-video/references/timeline.md) | [timeline.en.md](../skills/edit-video/references/timeline.en.md) |
 | Footage and sound credits | [CREDITS.md](../examples/CREDITS.md) | [CREDITS.en.md](../examples/CREDITS.en.md) |
 
-## README gallery
+## Categories and sample cards
 
-Show only approved, standalone techniques. Leave out basic features and splice tests. Use up to three equal-width cells per row, with no empty placeholders in the last row.
+The [Chinese](../README.md) and [English](../README.en.md) homepages show one card per category. Both the name and the GIF link to the category directory in Chinese and its `README.en.md` in English. **Add a new technique to its category, not to the homepage.**
 
-- Copy a gallery `<td>` in each README. Replace the ID, name, GIF, MP4, configuration link and alt text. After three cells, start a new `<tr>`.
-- Match D01: use a 320×240 GIF, set the image to `width="240" height="180"` and the cell to `width="240"`. Never stretch previews to fill a row.
-- Use a silent four-second loop (five seconds for D04) that keeps the subject and text in view. Both the GIF and the sample title should link to the MP4. Mark the sample as silent if the source has no audio and you added no sound. Link the configuration to its JSON.
-- Check the GIFs, links, examples and credits before publishing.
+| Category | Internal IDs |
+| --- | --- |
+| [Intros](../effects/intros/README.en.md) | D |
+| [Transitions](../effects/transitions/README.en.md) | T |
+| [Visual effects](../effects/visual/README.en.md) | V |
+| [Image adjustments](../effects/adjustments/README.en.md) | G (color grading) and M (tracked pixelation) |
+| [Endings](../effects/endings/README.en.md) | E |
+
+- Add an approved sample card and instructions to both category pages. Link the technique name to its instructions on the same page and omit the ID from the title. Keep the existing IDs and project keys. Do not add splice tests or private source media to `effects/`.
+- Use up to three `<td>` cells per `<tr>`, with no empty placeholders. Set each cell to `width="240"` and image to `width="240" height="180"`. Use a 320×240 silent loop, four seconds long (five for D04). Keep the subject and lettering in frame.
+- Use `../../docs/<sample>.gif` and `../../examples/<style>.json`. Link the GIF and the sample title to the same raw MP4 on GitHub. Label silent samples.
+- Run `python3 -m unittest discover -s tests -p test_gallery.py -v` from the repository root, then check both pages, links and credits before publishing.
 
 ## Overlay interface
 
