@@ -1,0 +1,16 @@
+{
+  "style": "freeze",
+  "ratio": "16:9",
+  "title": "夏棠",
+  "shots": [
+    {"file": "media/bouquet.mp4", "in": 4.65, "out": 6.65}
+  ],
+  "freeze": {
+    "matte": "media/hero.png",
+    "at": 2.0,
+    "side": "left",
+    "shift": 0.18,
+    "zoom": 1.06,
+    "lines": ["职业　花艺师", "偏爱　珊瑚玫瑰"]
+  }
+}

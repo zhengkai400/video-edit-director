@@ -123,3 +123,12 @@ The finished MP4 and GIF are demonstration media, not MIT-licensed stock footage
 - Apple Vision 本地初抠后，针对蓝天补回快速抬手时的轮廓，并柔化边缘。红裙和花丛颜色相近，只让上半身越过上沿。片名「花舞」独立绘制。使用时请换成自己对齐的遮罩，初抠工具不会自动还原特定镜头的修边。未打包原片及遮罩。
 - 剪法参考用户提供的小红书「无极」裸眼 3D 教程。未使用教程画面、音乐、配音或字体。花田风声、薄绸与轻响为 OpenAI Sound 生成的拟音，按舞者动作重新剪接。示例配置默认沿用你的视频原声。
 - MP4 SHA-256: `c554bfd1b952df4b782836bb705065d74f72a512e8711f47bb74d3f1278a874c`
+
+## V02 · 夏棠
+
+[4 秒有声 MP4](freeze.mp4) · [动图](../docs/freeze.gif) · [配置](freeze.json)
+
+- 画面：[Mixkit · Girl in love smells a bouquet of flowers](https://mixkit.co/free-stock-video/girl-in-love-smells-a-bouquet-of-flowers-42596/)，本地留档标注 [Mixkit Stock Video Free License](https://mixkit.co/license/#videoFree)。实拍原片 1920×1080，取 4.65–6.65 秒，再接两秒定格卡。样片和 GIF 不适用代码 MIT 许可，不作为素材库分发。
+- 姓名、职业和喜好均为虚构角色设定，不是演员个人资料。Apple Vision 本地初抠后修整了发丝、衣领和玫瑰交界，蓝色笔刷和小花由代码绘制。未附原片、遮罩或字体文件。
+- 剪法参考用户提供的小红书「人物出场」教程，未使用其中的画面、贴纸、人声或音乐。轻快配乐、相机快门、纸张、笔刷和键帽声由 OpenAI Sound 原创生成并重新剪接。配置不附独立音轨。
+- MP4 SHA-256: `e1f6c56c3c854d50d7b8efe7fdd9ee3deff18e3aed6b6b9afb922f4da8eb54b0`

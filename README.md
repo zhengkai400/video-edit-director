@@ -66,6 +66,13 @@ Preview the first **four seconds** (five for D04) before exporting your edit. Ru
 <a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/popout.mp4">花舞</a> · <a href="examples/popout.json">配置</a>
 </td>
 </tr>
+<tr>
+<td width="240" align="center" valign="top">
+<strong>V02 · 人物定格出场</strong><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/freeze.mp4"><img src="docs/freeze.gif" width="240" height="180" alt="花艺师从玫瑰前抬眼，人物定格描白边，蓝色笔刷带出姓名和介绍。"></a><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/freeze.mp4">夏棠</a> · <a href="examples/freeze.json">配置</a>
+</td>
+</tr>
 </table>
 
 ## 剪辑技巧
@@ -81,6 +88,7 @@ Preview the first **four seconds** (five for D04) before exporting your edit. Ru
 | **D03** `paper` | 将首帧分成四块，按拍点拼好后从原入点开始播放 | MP4 + 透明 MOV · [示例配置](examples/paper.json) · [描边和拍点](skills/edit-video/references/timeline.md#d03-撕纸开场) |
 | **D04** `flash` | 封面从中间打开，照片快切后进入立体相册，正面卡片放大接实拍 | 5 秒 MP4 + MOV · [配置](examples/flash.json) · [开屏参数](skills/edit-video/references/timeline.md#d04-开屏快闪) |
 | **V01** `popout` | 人物或物体越过画框，遮住身后的片名 | MP4 + 透明 MOV · [配置](examples/popout.json) · [遮罩与出框](skills/edit-video/references/timeline.md#v01-裸眼-3d-出框) |
+| **V02** `freeze` | 人物定格描边，笔刷带出姓名和介绍，再接回实拍 | MP4 + MOV · [配置](examples/freeze.json) · [定格与遮罩](skills/edit-video/references/timeline.md#v02-人物定格出场) |
 
 横屏 1920×1080、竖屏 1080×1920，默认居中裁切，30 fps。支持指定本地开场音效。M01 跟随用户框选的区域，不自动识别物体类别、不自动找高光或识别语音。小窗为裁切预览。完整画幅及声音请看 MP4。
 
@@ -150,6 +158,12 @@ python3 skills/edit-video/scripts/edit.py preview examples/flash.json --work wor
 
 ```bash
 python3 skills/edit-video/scripts/edit.py preview examples/popout.json --work work-popout
+```
+
+**人物定格出场：** [示例](examples/freeze.json)取两秒实拍，在人物抬眼时定格，再插入两秒介绍卡。先按[定格与遮罩](skills/edit-video/references/timeline.md#v02-人物定格出场)提取对应帧，准备单张灰度 PNG。替换虚构角色名和两行介绍。试片停在卡片上，全片若有后续内容则从下一帧接回原画原声。
+
+```bash
+python3 skills/edit-video/scripts/edit.py preview examples/freeze.json --work work-freeze
 ```
 
 **给自己的视频调色：** 换用一段至少 4 秒的 SDR BT.709 视频。下面的命令从片头开始，用默认强度 0.75。默认使用 `natural`，保留旧版效果。需要样片的金色调时，在 JSON 顶层添加 `"look": "golden"` 和 `"strength": 0.95`。

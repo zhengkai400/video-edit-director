@@ -123,3 +123,12 @@ The finished edit and GIF are not covered by the code MIT license. Images 01–2
 - The example uses a local Apple Vision first pass with extra edge work against the sky. It protects the upper body only because the skirt blends into the flowers. Use your own aligned mask; neither the footage nor masks are bundled. The script alone will not reproduce the shot-specific corrections.
 - Technique reference: the supplied Xiaohongshu “无极” pop-out tutorial. No tutorial pixels, music, voices or typefaces are included. OpenAI Sound generated the field ambience, cloth and light chime effects. They were edited to the dancer’s movement. The example JSON uses the sound of your own video by default.
 - MP4 SHA-256: `c554bfd1b952df4b782836bb705065d74f72a512e8711f47bb74d3f1278a874c`
+
+## V02 · Xia Tang
+
+[Four-second MP4 with sound](freeze.mp4) · [GIF](../docs/freeze.gif) · [Config](freeze.json)
+
+- Footage: [Mixkit · Girl in love smells a bouquet of flowers](https://mixkit.co/free-stock-video/girl-in-love-smells-a-bouquet-of-flowers-42596/), archived as [Mixkit Stock Video Free License](https://mixkit.co/license/#videoFree). The 1920×1080 live shot runs from 4.65 to 6.65 s, then freezes for the card. The sample and GIF are not licensed as MIT code or offered as stock footage.
+- Xia Tang, her occupation and preferences are fictional, not information about the performer. The mask was refined at the hair, coat and roses after a local Apple Vision pass. The blue brush and flower are drawn in code. The source shot, matte and fonts are not included.
+- Technique inspired by a user-supplied Xiaohongshu freeze-frame tutorial. No frames, stickers, voices or music from the tutorial are used. Original OpenAI Sound instrumental and Foley: camera shutter, paper, paint and key taps. The config does not bundle an audio track.
+- MP4 SHA-256: `e1f6c56c3c854d50d7b8efe7fdd9ee3deff18e3aed6b6b9afb922f4da8eb54b0`

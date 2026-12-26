@@ -133,9 +133,26 @@ def popout_inputs(cfg, base, sources):
     sources[matte] = None
 
 
+def freeze_inputs(cfg, base, sources, count):
+    from freeze import validate
+    options = cfg.get("freeze")
+    if not cfg.get("title", "").strip():
+        fail("人物定格出场需要非空的角色名 title。")
+    if not isinstance(options, dict) or not options.get("matte"):
+        fail("人物定格出场需要 freeze.matte：对齐定格帧的黑底白前景 PNG。")
+    matte = local(base, options["matte"])
+    options["matte"] = str(matte)
+    at = validate(options, SIZES[cfg["ratio"]])
+    if count < at:
+        fail(f"人物定格出场的第一段镜头需至少 {at} 帧。")
+    sources[matte] = None
+    cfg["freeze_at"] = at
+
+
 def project(path, picking=False):
     cfg = load(path)
-    fields(cfg, ["style", "ratio", "title", "font", "shots", "sfx", "strength", "look", "paper", "flash", "popout"])
+    fields(cfg, ["style", "ratio", "title", "font", "shots", "sfx", "strength", "look",
+                 "paper", "flash", "popout", "freeze"])
     if cfg.get("ratio") not in SIZES or cfg.get("style") not in STYLES:
         fail("可选 style：" + ", ".join(STYLES) + "；ratio：16:9 / 9:16。")
     grade = TECHNIQUES[cfg["style"]].grade_module
@@ -149,6 +166,8 @@ def project(path, picking=False):
         fail("只有开屏快闪支持 flash 配置。")
     if "popout" in cfg and cfg["style"] != "popout":
         fail("只有裸眼 3D 出框支持 popout 配置。")
+    if "freeze" in cfg and cfg["style"] != "freeze":
+        fail("只有人物定格出场支持 freeze 配置。")
     if picking and not tracker and cfg["style"] != "paper":
         fail("pick 仅用于移动马赛克和撕纸开场。")
     if grade:
@@ -209,6 +228,9 @@ def project(path, picking=False):
         if timing[0][2] < WINDOW:
             fail("裸眼 3D 出框的第一段镜头至少需要四秒。")
         popout_inputs(cfg, base, sources)
+    if cfg["style"] == "freeze":
+        freeze_inputs(cfg, base, sources, timing[0][2])
+        total += WINDOW - cfg["freeze_at"]
     total += intro_frames(cfg)
     window = TECHNIQUES[cfg["style"]].preview_seconds
     if total < window * FPS:
@@ -253,16 +275,33 @@ def video_filter(size, crop_x, count, scale_options=""):
 
 def first_image(shot, size):
     """Use the same in-point, fps, fit and crop as the final composition."""
-    from PIL import Image
     path, start, _, _, _, _, crop = shot
+    return _frame(path, start, crop, size, 0)
+
+
+def _frame(path, start, crop, size, index):
+    from PIL import Image
+    vf = video_filter(size, crop, index + 1)
+    if index:
+        vf += f",trim=start_frame={index},setpts=PTS-STARTPTS"
     raw = subprocess.check_output([
         FF, "-v", "error", "-nostdin", "-xerror", "-protocol_whitelist", "file",
         "-ss", str(start), "-i", str(path), "-map", "0:v:0", "-an",
-        "-vf", video_filter(size, crop, 1), "-frames:v", "1",
+        "-vf", vf, "-frames:v", "1",
         "-pix_fmt", "rgb24", "-f", "rawvideo", "-"])
     if len(raw) != size[0]*size[1]*3:
-        fail("无法提取首个镜头的起始帧，请检查取段和视频格式。")
+        fail(f"无法提取第 {index} 帧，请检查取段和视频格式。")
     return Image.frombytes("RGB", size, raw)
+
+
+def freeze_frame(source, start=0, at=2.0, ratio="16:9", crop_x=0.5):
+    """Extract the last visible frame before the card for a matching matte."""
+    if not 1 <= seconds(at) <= 2.4:
+        fail("--at 须为 1.0 到 2.4 秒。")
+    if type(crop_x) not in (int, float) or not 0 <= crop_x <= 1:
+        fail("--crop-x 须为 0 到 1。")
+    path = local(Path.cwd(), str(source))
+    return _frame(path, seconds(start), crop_x, SIZES[ratio], round(at * FPS) - 1)
 
 
 def pick(args):
@@ -285,6 +324,27 @@ def pick(args):
     print(args.output.resolve(), f"镜头 {args.shot} 第 {args.frame} 帧 · 内含未打码原画面，勿上传。")
 
 
+def insert_card(filters, at, count):
+    """Pause the first shot before frame at. Trim in native frame/sample units."""
+    gap = WINDOW - at
+    samples = 48000 // FPS
+    video = f"tpad=stop={gap}:stop_mode=clone"
+    audio = f"apad=pad_len={gap * samples}"
+    if count == at:
+        # Four-second preview or a cut precisely at the freeze point.
+        filters.extend([f"[v0]{video}[cardv]", f"[a0]{audio}[carda]"])
+    else:
+        filters.extend([
+            "[v0]split[headv][tailv]", "[a0]asplit[heada][taila]",
+            f"[headv]trim=end_frame={at},{video}[prev]",
+            f"[heada]atrim=end_sample={at * samples},{audio}[prea]",
+            f"[tailv]trim=start_frame={at},setpts=PTS-STARTPTS[postv]",
+            f"[taila]atrim=start_sample={at * samples},asetpts=N/SR/TB[posta]",
+            "[prev][prea][postv][posta]concat=n=2:v=1:a=1[cardv][carda]",
+        ])
+    return "[cardv][carda]"
+
+
 def compose(cfg, shots, length, overlay, target, comparison=None):
     grade = TECHNIQUES[cfg["style"]].grade_module
     # Untagged SDR is assumed to be BT.709. Normalize range before splitting.
@@ -296,7 +356,8 @@ def compose(cfg, shots, length, overlay, target, comparison=None):
     pair = TECHNIQUES[cfg["style"]].overlap_pair
     # Keep the selected in point. An intro delays both picture and sound.
     lead = intro_frames(cfg)
-    left = length - lead
+    at = cfg.get("freeze_at")
+    left = length - lead - (WINDOW - at if at else 0)
     for i, (path, start, count, audio, _, _, crop_x) in enumerate(shots):
         if not left:
             break
@@ -317,7 +378,10 @@ def compose(cfg, shots, length, overlay, target, comparison=None):
         filters.append(
             f"{audio_in},aformat=sample_fmts=fltp:channel_layouts=stereo,apad,"
             f"atrim=end_sample={count * (48000 // FPS)},asetpts=N/SR/TB{delay}[a{i}]")
-        pins.append(f"[a{i}]" if tracker else f"[v{i}][a{i}]")
+        if i == 0 and at:
+            pins.append(insert_card(filters, at, count))
+        else:
+            pins.append(f"[a{i}]" if tracker else f"[v{i}][a{i}]")
     n = len(pins)
     images = None
     if pair:
@@ -351,7 +415,7 @@ def compose(cfg, shots, length, overlay, target, comparison=None):
     if cfg.get("sfx"):
         seconds_fx = TECHNIQUES[cfg["style"]].preview_seconds
         inputs += ["-protocol_whitelist", "file", "-t", str(seconds_fx), "-i", cfg["sfx"]]
-        gain = 1.0 if cfg["style"] == "flash" else 0.5
+        gain = 1.0 if cfg["style"] in ("flash", "freeze") else 0.5
         filters.append(f"[{n}:a:0]aresample=48000,asetpts=PTS-STARTPTS,volume={gain}[fx]")
         filters.append("[live][fx]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95:latency=1[mix]")
         a = "mix"
@@ -442,7 +506,10 @@ def render(args):
                 extra = {}
                 if technique.needs_first_frame:
                     extra["first_frame"] = first_image(shots[0], size)
-                if intro_frames(cfg) or cfg["style"] == "popout":
+                if cfg["style"] == "freeze":
+                    src, start, _, _, _, _, crop = shots[0]
+                    extra["first_frame"] = _frame(src, start, crop, size, cfg["freeze_at"] - 1)
+                if intro_frames(cfg) or cfg["style"] in ("popout", "freeze"):
                     extra["options"] = cfg[cfg["style"]]
                 if technique.overlap_pair:
                     src, start, count, _, _, _, crop = shots[0]
@@ -474,6 +541,9 @@ def render(args):
             key = cfg["style"] + "_frames"
             report[key] = cfg[key]
             report["intro_seconds"] = intro_frames(cfg) / FPS
+        if cfg["style"] == "freeze":
+            report["freeze"] = {"source_index": cfg["freeze_at"] - 1,
+                                "inserted_frames": WINDOW - cfg["freeze_at"]}
         if technique.overlap_pair:
             report["overlap_seconds"] = WINDOW/FPS
             report["audio_crossfade"] = [2.4, 3.56]
@@ -512,6 +582,10 @@ def doctor():
 
 
 def init(args):
+    if args.style == "freeze" and not (args.title or "").strip():
+        fail("人物定格出场请指定 --title 角色名。")
+    if args.title is None:
+        args.title = "My Vlog"
     root = args.project.resolve().parent
     root.mkdir(parents=True, exist_ok=True)
     shots = []
@@ -544,8 +618,13 @@ def init(args):
         if not args.matte:
             fail("裸眼 3D 出框请指定 --matte mask.mkv。")
         cfg["popout"] = {"matte": os.path.relpath(local(Path.cwd(), args.matte), root)}
+    elif args.style == "freeze":
+        if not args.matte:
+            fail("人物定格出场请指定 --matte hero.png。")
+        cfg["freeze"] = {"matte": os.path.relpath(local(Path.cwd(), args.matte), root),
+                         "at": 2.0, "lines": ["Florist", "Coral roses"]}
     elif getattr(args, "matte", None) is not None:
-        fail("--matte 仅用于裸眼 3D 出框。")
+        fail("--matte 仅用于裸眼 3D 出框及人物定格出场。")
     save(args.project, cfg)
     print(args.project.resolve())
 
@@ -560,12 +639,19 @@ def main():
     start.add_argument("files", nargs="+", type=Path)
     start.add_argument("--style", choices=STYLES, default="doodle")
     start.add_argument("--ratio", choices=list(SIZES), default="16:9")
-    start.add_argument("--title", default="My Vlog")
+    start.add_argument("--title", help="V02 必填角色名，其他剪法默认 My Vlog")
     start.add_argument("--cover", help="D04 开屏封面图片")
-    start.add_argument("--matte", help="V01 与裁好画面同步的 4 秒灰度遮罩视频（黑底白前景）")
+    start.add_argument("--matte", help="黑底白前景：V01 同步的 4 秒遮罩视频；V02 定格帧遮罩 PNG")
     start.add_argument("--photos", nargs="+", help="D04 快闪照片，按播放顺序指定")
     start.add_argument("--step", type=float, help="D04 每张照片的秒数（默认 0.1）")
     start.add_argument("--axis", choices=["x", "y"], help="D04 水平 x / 垂直 y 展开（默认 y）")
+    still = sub.add_parser("freeze-frame", help="V02 提取裁切后的定格原帧，供本地抠像")
+    still.add_argument("source", type=Path)
+    still.add_argument("--start", type=float, default=0, help="第一镜头入点（秒）")
+    still.add_argument("--at", type=float, default=2, help="从入点起播放多久后暂停（1–2.4 秒）")
+    still.add_argument("--ratio", choices=list(SIZES), default="16:9")
+    still.add_argument("--crop-x", type=float, default=.5)
+    still.add_argument("--output", type=Path, required=True)
     select = sub.add_parser("pick", help="离线框选或撕纸描边，页面含原始画面")
     select.add_argument("project", type=Path)
     select.add_argument("--shot", type=int, default=1)
@@ -586,6 +672,14 @@ def main():
             print(f"{tech.number}  {key:<12} {tech.label}")
     elif args.command == "pick":
         pick(args)
+    elif args.command == "freeze-frame":
+        if args.output.suffix.lower() != ".png" or args.output.exists():
+            fail("请指定未占用的 --output frame.png。")
+        frame = freeze_frame(args.source, args.start, args.at, args.ratio, args.crop_x)
+        args.output.parent.mkdir(exist_ok=True, parents=True)
+        with args.output.open("xb") as f:
+            frame.save(f, "PNG")
+        print(args.output.resolve(), "· 定格原帧，勿直接用作遮罩或上传。")
     elif args.command == "init":
         init(args)
     else:

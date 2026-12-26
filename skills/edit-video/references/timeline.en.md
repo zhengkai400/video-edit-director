@@ -20,7 +20,7 @@ Save your project as UTF-8 JSON. Use absolute paths or paths relative to the pro
 - **Framing.** Set `ratio` to `16:9` (1920×1080) or `9:16` (1080×1920). The default crop is centered. If there is extra width, set `crop_x` per shot from 0 (left) through 0.5 (center) to 1 (right). Both sides of a comparison use the same framing. Check that the crop keeps your subject in view. It does not track the subject, and upscaling adds no detail. Use standard SDR footage; there is no separate HDR grading workflow.
 - **Cuts and doodles.** Choose `clean` for cuts and sound only. The `doodle` overlay covers the first four seconds without adding time. The handwritten characters 出发 (“Departure”) appear at 0–1.33 s. Broad strokes follow at 1.46–2.56 s, the mask expands at 2.56–3.49 s, and the title rises at about 3.11 s. The overlay ends at 4 s.
 - **Doodle title.** The top-level `title` controls the title at the end of the intro. It defaults to `My Vlog`; set it to `""` to hide it. For Chinese text, specify a compatible font, e.g. `"font": "fonts/your-font.ttf"`. The opening handwriting comes from `assets/strokes.svg`, not `title`. Use one path per stroke, `data-in` and `data-out` in seconds, and explicit absolute M/L/Q/C/Z commands only.
-- **Sound effects.** Add `"sfx": "pen.wav"` at the top level to mix in a local effect from time zero. D04 uses up to five seconds at gain 1.0; other styles use up to four seconds at gain 0.5. Omit it for no extra sound. The editor does not fetch sound effects or songs.
+- **Sound effects.** Add `"sfx": "pen.wav"` at the top level to mix in a local effect from time zero. D04 (up to five seconds) and V02 (up to four seconds) use gain 1.0. Other styles use up to four seconds at gain 0.5. Omit it for no extra sound. The editor does not fetch sound effects or songs.
 - **Review.** `review.json` records input digests, source dimensions, planned duration and output hashes. If an input file, project JSON, template script or graphic changes, preview again in a new directory. These checks help avoid version mix-ups; they do not verify identity or consent.
 
 ## G01 Multiply grading
@@ -157,3 +157,56 @@ All `popout` fields except `matte` are optional:
 Use a single line of up to 32 characters for the top-level `title`; set it to `""` to hide it. With no `font` specified, “花舞” uses the included hand lettering, so it requires no installed font. Supply a local font for other titles if needed.
 
 **Review the preview.** Compare hair, fingers and edges crossing the bars against the original, frame by frame. Look for misalignment, halos, flicker and clipped limbs. In the example the red skirt blends into the flowers, so `top` keeps the lower bar intact. The sample also uses an extra edge correction against the blue sky after the initial Vision pass. The command above does not reproduce that correction. Fix any remaining gaps in the matte and preview again in a new directory. Align the transparent bars and title in `overlay.mov` with frame zero of the same cropped shot. Both the overlay and the matte reveal the subject's silhouette.
+
+## V02 Freeze-frame profile
+
+`freeze` plays live footage and pauses on one frame for a character introduction. In the example, the subject looks up from a bouquet. The background blurs, a white-outlined portrait moves left and a brush stroke reveals the name and two lines of text on the right. **This is an editorial pause, not a new performance.** The name Xia Tang (夏棠), the florist role and the preference for coral roses are fictional, not facts about the performer.
+
+**1. Pick a frame.** Run these commands from the repository root. For an installed skill, work in your own directory and use absolute script paths. Supply a clip at least 6.65 seconds long as `media/bouquet.mp4`. Both tools require unused output paths.
+
+```sh
+python3 skills/edit-video/scripts/edit.py freeze-frame media/bouquet.mp4 --start 4.65 --at 2 --ratio 16:9 --crop-x 0.5 --output frame.png
+```
+
+Match `--start` to the first shot’s `in` point. Measure `--at` from there, not from the start of the file. Extract a new frame and remake the matte after changing the footage, in point, freeze time, aspect ratio or crop.
+
+**2. Mask just this frame.** On any platform, use `frame.png` to make a single 8-bit grayscale PNG. White keeps the subject, black removes the background and gray softens edges. Match the output dimensions (1920×1080 landscape or 1080×1920 portrait). Do not crop to the face or use the V01 video matte. On macOS 12+ with `swiftc`, you can start with an Apple Vision matte:
+
+```sh
+python3 skills/edit-video/scripts/still_mask.py frame.png --output media/hero.png
+```
+
+Inspect the hair, clothing and bouquet at full size. Fix holes and stray background pixels. Save the following as `florist.json`. Use a font that covers all characters, setting the top-level `font` to a local font file if needed.
+
+```json
+{
+  "style": "freeze",
+  "ratio": "16:9",
+  "title": "夏棠",
+  "shots": [{"file": "media/bouquet.mp4", "in": 4.65, "out": 6.65, "crop_x": 0.5}],
+  "freeze": {
+    "matte": "media/hero.png",
+    "at": 2.0,
+    "lines": ["职业　花艺师", "偏爱　珊瑚玫瑰"],
+    "side": "left", "shift": 0.18, "zoom": 1.06
+  }
+}
+```
+
+```sh
+python3 skills/edit-video/scripts/edit.py preview florist.json --work work-freeze
+```
+
+**3. Adjust the card.** The top-level `title` is required. Use a single-line character name of up to 16 characters. Set these fields in `freeze`:
+
+| Field | Default | How to use it |
+| --- | --- | --- |
+| `matte` | Required | Path to the single grayscale PNG aligned with the freeze frame. |
+| `at` | 2.0 | Play 1.0–2.4 seconds of footage before inserting the card. |
+| `lines` | Optional | Zero to two nonempty lines of up to 24 characters each. |
+| `side` | `"left"` | Move the portrait left or right (`"right"`). |
+| `shift`, `zoom` | 0.16, 1.08 | Horizontal offset as a fraction of frame width (0–0.35) and portrait magnification (1–1.3). |
+
+**Timing and sound.** Count frames from zero. The first shot must have at least `N = round(at × 30)` frames. After playing N frames, the editor builds the card from frame N−1 and inserts `120 − N` frames with a matching pause in the original audio. Optional top-level `sfx` starts at time zero. This example freezes frame 59 and displays the card on frames 60–119, where the four-second preview ends. If footage remains, the full edit resumes at 4 s with frame N and its matching audio, or starts the next shot. No source frames are skipped to make room for the card.
+
+**Review the preview.** In landscape the brush stroke sits behind the portrait. In portrait the text covers the lower part of the picture. Check the outline, name and text for clipping and keep faces and hands clear. The four-second `overlay.mov` is transparent for the first N frames, then contains the entire opaque card, including the original portrait and background. It is not a text-only layer. Keep private frames and overlays offline. After changes, preview in a new directory and wait for explicit approval before exporting the full edit.

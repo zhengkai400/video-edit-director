@@ -64,6 +64,13 @@ Click a preview or title to watch the MP4. **D04 contains rapid photo cuts.** **
 <a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/popout.mp4">Wildflower Dance</a> · <a href="examples/popout.json">Config</a>
 </td>
 </tr>
+<tr>
+<td width="240" align="center" valign="top">
+<strong>V02 · Freeze-frame profile</strong><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/freeze.mp4"><img src="docs/freeze.gif" width="240" height="180" alt="A florist looks up. Her outlined portrait freezes beside a painted name card."></a><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/freeze.mp4">Xia Tang</a> · <a href="examples/freeze.json">Config</a>
+</td>
+</tr>
 </table>
 
 ## Editing techniques
@@ -79,6 +86,7 @@ Click a preview or title to watch the MP4. **D04 contains rapid photo cuts.** **
 | **D03** `paper` | Assemble the first frame from four torn pieces, then play the shot from its in point. | MP4 and transparent MOV · [Config](examples/paper.json) · [Cuts and timing](skills/edit-video/references/timeline.en.md#d03-torn-paper-intro) |
 | **D04** `flash` | Split a poster, flip through photos and fly through a rotating card into live video. | 5 s MP4 + MOV · [Config](examples/flash.json) · [Timing](skills/edit-video/references/timeline.en.md#d04-flash-reveal) |
 | **V01** `popout` | A moving foreground crosses the letterbox bars and hides the title behind it. | MP4 + MOV · [Config](examples/popout.json) · [Matte and framing](skills/edit-video/references/timeline.en.md#v01-pop-out-effect) |
+| **V02** `freeze` | Pause a live shot for an outlined cast card, then resume from the next frame. | MP4 + MOV · [Config](examples/freeze.json) · [Still matte and timing](skills/edit-video/references/timeline.en.md#v02-freeze-frame-profile) |
 
 Output is 1920×1080 landscape or 1080×1920 portrait at 30 fps, with a centered crop by default. You can add a local sound effect. The small GIFs are cropped and silent. Open the MP4 for the full frame and audio. The editor does not automatically identify objects, find highlights or transcribe speech.
 
@@ -164,6 +172,14 @@ Start with a shot of a person raising a hand or an object crossing the frame. Us
 
 ```bash
 python3 skills/edit-video/scripts/edit.py preview examples/popout.json --work work-popout
+```
+
+### Freeze-frame profile
+
+The [example](examples/freeze.json) freezes the last frame of a two-second shot, then holds a two-second cast card. Set the in point and prepare an aligned grayscale PNG using the [step-by-step guide](skills/edit-video/references/timeline.en.md#v02-freeze-frame-profile). Replace the fictional name and two lines of copy with your own. The preview ends on the card; a longer edit resumes with the next frame and its original sound.
+
+```bash
+python3 skills/edit-video/scripts/edit.py preview examples/freeze.json --work work-freeze
 ```
 
 ### Color grading
