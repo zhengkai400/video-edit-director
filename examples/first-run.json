@@ -1,0 +1,8 @@
+{
+  "style": "clean",
+  "ratio": "16:9",
+  "shots": [
+    {"file": "departure.mp4", "in": 0, "out": 2},
+    {"file": "departure.mp4", "in": 2, "out": 4}
+  ]
+}

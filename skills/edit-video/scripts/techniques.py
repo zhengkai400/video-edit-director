@@ -1,0 +1,16 @@
+"""Stable project IDs. Only explicitly registered, reviewed modules may run."""
+from dataclasses import dataclass
+from typing import Optional
+
+
+@dataclass(frozen=True)
+class Technique:
+    number: str
+    label: str
+    overlay_module: Optional[str] = None
+
+
+TECHNIQUES = {
+    "clean": Technique("C01", "原声直剪 · 依次取段，保留现场声"),
+    "doodle": Technique("D01", "出发 · 手写涂鸦开场", "doodle"),
+}

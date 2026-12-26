@@ -1,0 +1,8 @@
+{
+  "style": "doodle",
+  "ratio": "16:9",
+  "title": "My Vlog",
+  "shots": [
+    {"file": "../media/travel.mp4", "in": 0, "out": 4}
+  ]
+}

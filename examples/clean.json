@@ -1,0 +1,8 @@
+{
+  "style": "clean",
+  "ratio": "9:16",
+  "shots": [
+    {"file": "../media/arrive.mp4", "in": 0.5, "out": 2.5},
+    {"file": "../media/walk.mp4", "in": 1, "out": 5, "mute": true}
+  ]
+}

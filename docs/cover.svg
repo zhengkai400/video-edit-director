@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="432" viewBox="0 0 1280 432" role="img" aria-labelledby="title description">
+  <title id="title">Video Edit Director</title>
+  <desc id="description">先看四秒，再剪全片。手绘「出发」与穿过草坡、通往雪峰的公路，画面下方是一条视频剪辑时间线。</desc>
+  <defs>
+    <linearGradient id="ink" x2="1" y2=".25">
+      <stop stop-color="#0a1517"/><stop offset="1" stop-color="#102629"/>
+    </linearGradient>
+    <linearGradient id="sky" x2=".14" y2="1">
+      <stop stop-color="#1071c0"/><stop offset=".58" stop-color="#58bef4"/><stop offset="1" stop-color="#ccefe5"/>
+    </linearGradient>
+    <radialGradient id="backlight">
+      <stop stop-color="#13407c" stop-opacity=".54"/><stop offset=".57" stop-color="#144270" stop-opacity=".28"/><stop offset="1" stop-color="#174271" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="grass" x2=".4" y2="1">
+      <stop stop-color="#d2ef62"/><stop offset=".65" stop-color="#89ce44"/><stop offset="1" stop-color="#289967"/>
+    </linearGradient>
+    <linearGradient id="tar" x2=".25" y2="1">
+      <stop stop-color="#607785"/><stop offset="1" stop-color="#16303c"/>
+    </linearGradient>
+    <!-- Custom wordmark. -->
+    <path id="i" d="M0 16h15v54H0zM-.5 3a8 8 0 1 0 16 0a8 8 0 1 0-16 0"/>
+    <path id="d" fill-rule="evenodd" d="M41-2h15v72H41v-6C28 80 0 70 0 43C0 16 27 7 41 22ZM28 28c-17 0-17 30 0 30c18 0 18-30 0-30"/>
+    <path id="e" fill-rule="evenodd" d="M54 48H15c1 12 19 15 25 5l13 4c-9 23-53 18-53-14C0 5 57 4 54 48M15 37h24c-2-14-22-14-24 0"/>
+    <path id="o" fill-rule="evenodd" d="M28 15c38 0 38 56 0 56s-38-56 0-56M28 28c-18 0-18 30 0 30s18-30 0-30"/>
+    <path id="t" d="M9 3H24V16H36V29H24V49Q24 59 36 56V69Q9 76 9 52V29H0V16H9Z"/>
+    <path id="r" d="M0 16H15V25Q20 14 35 15V30Q15 29 15 46V70H0Z"/>
+    <path id="pine" d="M-1 0V-7H-10L-4-17H-8L-3-26H-6L0-41L6-26H3L8-17H4L10-7H1V0Z"/>
+    <path id="sunpine" d="M-1 0V-7H-12L-6-19H-10L-5-31H-7L0-50L7-31H5L10-19H6L12-7H1V0Z"/>
+    <!-- Round turns describe the silhouette of one wide zigzag stroke. -->
+    <clipPath id="window">
+      <path d="M555 240L632 74C646 44 678 46 683 68L675 92L706 44C724 17 759 18 761 54L789 30C815 5 850 25 840 57Q897-4 916 51C953 16 1000 22 990 62C1037 17 1073 23 1064 67C1107 18 1148 42 1138 79Q1207 20 1193 110C1228 78 1258 98 1235 138L1169 269C1147 310 1113 309 1118 269L1090 295C1065 319 1030 315 1035 277Q969 348 949 296Q888 350 870 301Q810 346 800 287C767 325 713 333 726 286C680 327 639 309 654 264C620 316 569 299 590 252Q540 291 555 240Z"/>
+      <path d="M584 148L610 92Q615 83 618 91L592 151Q584 161 584 148M1187 262L1219 199Q1226 190 1225 201L1192 269Q1185 279 1187 262"/>
+    </clipPath>
+    <pattern id="ticks" width="96" height="11" patternUnits="userSpaceOnUse">
+      <path d="M1 0V11M13 6V11M25 6V11M37 6V11M49 3V11M61 6V11M73 6V11M85 6V11" fill="none" stroke="#5b7472" stroke-width="1.4"/>
+    </pattern>
+    <path id="wave" d="M0-1v2M5-2v4M10-3v6M15-2v4M20-4v8M25-7v14M30-9v18M35-3v6M40-5v10M45-2v4M50-1v2M55-2v4M60-5v10M65-3v6M70-4v8M75-6v12M80-4v8M85-3v6M90-2v4M95-1v2M100-1v2M105-3v6M110-2v4M115-6v12M120-4v8M125-8v16M130-7v14M135-4v8M140-3v6M145-5v10M150-2v4M155-3v6M160-1v2M165-1v2M170-1v2M175-3v6M180-2v4M185-1v2M190-2v4M195-1v2"/>
+  </defs>
+
+  <path fill="url(#ink)" d="M0 0h1280v432H0z"/>
+  <g transform="translate(57 58) scale(1.03)" fill="#f8f9ed">
+    <path d="M-2 0h18l18 51L52 0h17L43 70H24Z"/>
+    <use xlink:href="#i" x="73"/><use xlink:href="#d" x="94"/>
+    <use xlink:href="#e" x="156"/><use xlink:href="#o" x="214"/>
+    <path d="M298 0h50v14h-34v13h31v14h-31v15h35v14h-51Z"/>
+    <use xlink:href="#d" x="353"/><use xlink:href="#i" x="417"/><use xlink:href="#t" x="437"/>
+    <g transform="translate(2 89)" fill="#c5f76c">
+      <path fill-rule="evenodd" d="M0 0H28C77 0 77 70 28 70H0ZM16 14V56H27C55 56 55 14 27 14Z"/>
+      <use xlink:href="#i" x="70"/><use xlink:href="#r" x="93"/><use xlink:href="#e" x="131"/>
+      <path d="M243 34L229 38C225 22 203 26 203 43C203 60 225 64 229 48L243 52C236 81 188 77 188 43C188 10 234 4 243 34Z"/>
+      <use xlink:href="#t" x="245"/><use xlink:href="#o" x="286"/><use xlink:href="#r" x="348"/>
+    </g>
+  </g>
+  <path fill="#c5f76c" d="M61 259Q61 255 65 257L85 270Q88 272 85 274L65 287Q61 289 61 285Z"/>
+  <text x="103" y="282" fill="#ecf1e5" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="28" font-weight="500" letter-spacing="3">先看四秒，再剪全片</text>
+
+  <g transform="translate(0 7) scale(1 .975)" clip-path="url(#window)">
+    <path fill="url(#sky)" d="M525 0H1270V256H525z"/>
+    <circle cx="1108" cy="99" r="32" fill="#fff3b4"/>
+    <path fill="#e5fcff" d="M547 146Q608 140 624 123Q639 102 663 111Q681 62 729 94Q750 93 766 112Q782 109 793 120L811 125Q768 130 760 134L701 133L665 145ZM1005 145L1044 136Q1064 114 1090 126Q1110 106 1137 116Q1173 79 1191 107Q1215 95 1222 112L1263 111V147Z"/>
+    <path fill="#b7e9f4" d="M628 126L659 121L673 124L692 113Q696 99 716 98L711 106L738 108L755 119L774 118L759 129H657ZM1063 139L1118 123L1137 127L1152 119L1182 118L1184 127L1246 121L1241 148Z"/>
+    <path fill="#6cabc3" d="M515 178L622 142L653 155L691 122L721 143L746 127L847 169L881 158L916 174L989 138L1018 166L1056 140L1080 155L1138 124L1194 167L1252 138V214H515Z"/>
+    <path fill="#34849c" d="M511 218L568 174L649 155L675 135L695 144L756 98L785 126L797 120L861 164L896 153L917 163L936 145L951 151L997 107L1029 128L1043 123L1112 177L1167 163L1233 145V232Z"/>
+    <path fill="#246480" d="M537 215L675 135L628 201L716 153L756 98L742 153L723 187L797 120L772 173L832 159L858 176L895 153L885 193L997 107L970 164L968 186L1043 123L1027 173L1077 171L1115 193L1243 161L1228 200L1044 207L896 203L732 221Z"/>
+    <path fill="#ecfdff" d="M644 160L675 135L695 144L756 98L785 126L797 120L837 148L814 139L817 147L797 128L787 137L786 145L774 133L774 142L753 115L746 135L731 135L712 158L715 145L704 151L690 149L676 144ZM902 172L936 145L951 151L997 107L1029 128L1043 123L1094 163L1061 149L1043 134L1032 149L1026 137L1008 132L1003 145L998 119L977 144L975 157L961 154L949 164L938 152Z"/>
+    <path fill="#afdfec" d="M696 143L756 98L734 129L721 132L712 145L702 146ZM928 162L937 150L947 157L997 107L984 133L980 133L977 144L968 143L951 162ZM783 151L797 120L791 140Z"/>
+    <ellipse fill="url(#backlight)" cx="881" cy="117" rx="181" ry="113"/>
+    <path fill="#24756f" d="M535 184L609 158L644 175L663 170L685 180L729 170L771 187L818 178L865 191L951 185L1020 173L1074 176L1148 151L1190 153L1248 131V268H535Z"/>
+    <path fill="#8bc35b" d="M524 174Q650 157 795 192T1057 204L1232 162V271H524Z"/>
+    <path fill="#489858" d="M498 177Q590 160 731 198Q857 238 1073 195L1247 201L1204 274H519Z"/>
+    <path fill="url(#grass)" d="M481 208Q569 181 677 203Q822 221 933 201Q1081 173 1259 174V351H512Z"/>
+    <path fill="#308b54" d="M540 206Q609 190 730 215L808 219Q666 226 579 238ZM957 202Q1085 171 1268 171L1223 182Q1120 180 957 202Z"/>
+    <path fill="#68bc40" d="M743 343L529 340V269Q653 211 858 236Q679 245 643 274L802 273ZM1035 223Q1114 197 1235 198L1208 222L1098 213Z"/>
+    <path fill="#09825b" d="M638 320Q727 265 812 259Q772 265 738 290L707 323ZM969 317Q1040 257 1216 229L1149 321Z"/>
+    <path fill="#e0f08b" d="M1074 260L1195 223Q1032 248 1037 254ZM691 241Q727 226 799 227L756 233L748 238ZM761 279L713 293L747 289L778 279Z"/>
+    <g fill="#155749">
+      <use xlink:href="#pine" transform="translate(628 208) scale(1.53)"/><use xlink:href="#pine" transform="translate(651 209) scale(.92)"/>
+      <use xlink:href="#pine" transform="translate(666 211) scale(.65)"/><use xlink:href="#pine" transform="translate(714 213) scale(.44)"/>
+      <use xlink:href="#pine" transform="translate(724 213) scale(.57)"/><use xlink:href="#pine" transform="translate(749 215) scale(.32)"/>
+      <use xlink:href="#pine" transform="translate(1031 201) scale(.45)"/><use xlink:href="#pine" transform="translate(1040 199) scale(.31)"/>
+      <use xlink:href="#pine" transform="translate(1097 185) scale(.6)"/><use xlink:href="#pine" transform="translate(1110 184) scale(.82)"/>
+      <use xlink:href="#pine" transform="translate(1124 181) scale(.55)"/><use xlink:href="#pine" transform="translate(1162 179) scale(.86)"/>
+    </g>
+    <path fill="#e9e6c0" d="M817 211C923 205 988 208 1005 221C1033 242 810 248 1040 350H707C740 255 951 239 984 224C1009 212 909 209 817 211Z"/>
+    <path fill="url(#tar)" d="M817 211C932 206 987 210 1003 221C1027 242 810 252 1024 350H716C757 255 960 236 986 224C1009 212 916 209 817 211Z"/>
+    <path fill="#fce5a4" d="M983 218L991 220L989 221L982 218ZM984 230L971 235L967 235L980 230ZM943 245L917 256L907 257L935 245ZM899 269Q878 283 879 291L857 295Q868 278 890 269ZM868 309L866 346L826 344L851 311Z"/>
+    <path d="M653 277Q725 240 808 228L791 236Q712 248 653 277ZM1080 233L1158 218L1169 220L1100 230Z" fill="#218957"/>
+    <g fill="#083f3a">
+      <use xlink:href="#sunpine" transform="translate(669 266) scale(1.74)"/><use xlink:href="#sunpine" transform="translate(697 254) scale(1.22)"/>
+      <use xlink:href="#sunpine" transform="translate(707 252) scale(.67)"/><use xlink:href="#sunpine" transform="translate(1101 229) scale(.73)"/>
+      <use xlink:href="#sunpine" transform="translate(1123 226) scale(1.19)"/><use xlink:href="#sunpine" transform="translate(1158 219) scale(1.97)"/>
+    </g>
+    <g fill="#fbfff4">
+      <path d="M750 300l-1-18h5l1 18ZM814 273l-1-12h4l1 12ZM875 255v-8h3v8ZM963 292l2-19h6l-3 19ZM949 267l1-11h4l-1 11ZM962 249l1-7h3l-1 7Z"/>
+    </g>
+  </g>
+  <!-- Handwritten title; geometry is independent from the scenic illustration. -->
+  <g transform="translate(672 11) scale(.546) rotate(-6 375 208)" fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <path id="lettering" d="M220 151C217 164 210 194 210 204C210 215 222 214 231 212C252 207 278 187 299 178M308 155C308 169 306 192 304 209M201 260C201 274 203 295 216 295C250 295 307 255 335 252M342 229C337 252 332 282 325 301M261 116C263 170 261 206 251 265M431 135C428 149 414 172 408 188C404 203 437 193 459 186C472 182 493 174 514 170M482 140C458 196 432 229 394 278M459 213C469 210 504 205 511 208C523 214 510 229 498 240C474 261 441 284 421 284M463 227C484 251 513 279 549 300M514 120Q523 135 531 145"/>
+    <use xlink:href="#lettering" y="5" stroke="#164465" stroke-width="22" opacity=".48"/>
+    <use xlink:href="#lettering" stroke="#fffff5" stroke-width="17"/>
+    <path d="M578 126L592 100M592 150L626 133M590 182L619 180" stroke="#e0ff82" stroke-width="11"/>
+  </g>
+
+  <!-- Two editing tracks and a playhead. -->
+  <g transform="translate(62 341)">
+    <rect width="1156" height="11" fill="url(#ticks)"/>
+    <g fill="#367a79">
+      <rect y="19" width="192" height="21" rx="4"/>
+      <rect x="198" y="19" width="109" height="21" rx="4" fill="#4d9e92"/>
+      <rect x="313" y="19" width="228" height="21" rx="4"/>
+      <rect x="547" y="19" width="143" height="21" rx="4" fill="#4d9e92"/>
+      <rect x="696" y="19" width="228" height="21" rx="4" fill="#c5f76c"/>
+      <rect x="930" y="19" width="84" height="21" rx="4"/>
+      <rect x="1020" y="19" width="136" height="21" rx="4" fill="#4d9e92"/>
+    </g>
+    <path d="M703 24v11m214-11v11" stroke="#193631" stroke-width="2" stroke-linecap="round"/>
+    <g transform="translate(2 58) scale(.963 1)" fill="none" stroke="#78bfac" stroke-width="2.9" stroke-linecap="round">
+      <use xlink:href="#wave"/><use xlink:href="#wave" transform="translate(396) scale(-1 .67)"/>
+      <use xlink:href="#wave" x="400"/><use xlink:href="#wave" transform="translate(600) scale(1 .6)"/>
+      <use xlink:href="#wave" transform="translate(996) scale(-1 1)"/><use xlink:href="#wave" x="1000"/>
+    </g>
+    <path fill="#fffaea" d="M785-6H805V5L796.5 14V70H793.5V14L785 5Z"/>
+  </g>
+</svg>
