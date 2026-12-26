@@ -68,11 +68,14 @@ class GalleryTest(unittest.TestCase):
     def catalog(self, filename, heading):
         home = list(self.cards(ROOT / filename, heading))
         self.assertEqual(len(home), len(GROUPS))
+        label = "点击查看更多 →" if filename == "README.md" else "View more →"
+        source = (ROOT / filename).read_text(encoding="utf-8")
         result = {}
         for (group, prefixes), (cover, target, links) in zip(GROUPS.items(), home):
             folder = f"effects/{group}/"
             page = folder if filename == "README.md" else folder + filename
-            self.assertEqual((target, links), (page, [page, page]))
+            self.assertEqual((target, links), (page, [page, page, page]))
+            self.assertIn(f'<a href="{page}">{label}</a>', source)
             previews = []
             for image, video, urls in self.cards(ROOT / folder / filename):
                 self.assertEqual(len(urls), 3, image)

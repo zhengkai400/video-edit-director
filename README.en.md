@@ -19,29 +19,34 @@ Choose a category to watch full clips and find settings and commands.
 <td width="240" align="center" valign="top">
 <strong><a href="effects/intros/README.en.md">Intros</a></strong><br>
 <a href="effects/intros/README.en.md"><img src="docs/departure.gif" width="240" height="180" alt="Intros · Doodle reveal"></a><br>
-<sub>Doodles, fog, paper and photos</sub>
+<sub>Doodles, fog, paper and photos</sub><br>
+<a href="effects/intros/README.en.md">View more →</a>
 </td>
 <td width="240" align="center" valign="top">
 <strong><a href="effects/transitions/README.en.md">Transitions</a></strong><br>
 <a href="effects/transitions/README.en.md"><img src="docs/portal.gif" width="240" height="180" alt="Transitions · Text fly-through"></a><br>
-<sub>Shatter and text fly-through</sub>
+<sub>Shatter and text fly-through</sub><br>
+<a href="effects/transitions/README.en.md">View more →</a>
 </td>
 <td width="240" align="center" valign="top">
 <strong><a href="effects/visual/README.en.md">Visual effects</a></strong><br>
 <a href="effects/visual/README.en.md"><img src="docs/popout.gif" width="240" height="180" alt="Visual effects · Pop-out effect"></a><br>
-<sub>Pop-out and freeze-frame</sub>
+<sub>Pop-out and freeze-frame</sub><br>
+<a href="effects/visual/README.en.md">View more →</a>
 </td>
 </tr>
 <tr>
 <td width="240" align="center" valign="top">
 <strong><a href="effects/adjustments/README.en.md">Image adjustments</a></strong><br>
 <a href="effects/adjustments/README.en.md"><img src="docs/golden-wake.gif" width="240" height="180" alt="Image adjustments · Multiply grading"></a><br>
-<sub>Grading and tracking mosaic</sub>
+<sub>Grading and tracking mosaic</sub><br>
+<a href="effects/adjustments/README.en.md">View more →</a>
 </td>
 <td width="240" align="center" valign="top">
 <strong><a href="effects/endings/README.en.md">Endings</a></strong><br>
 <a href="effects/endings/README.en.md"><img src="docs/curtain.gif" width="240" height="180" alt="Endings · Cinematic curtain"></a><br>
-<sub>Cinematic curtain</sub>
+<sub>Cinematic curtain</sub><br>
+<a href="effects/endings/README.en.md">View more →</a>
 </td>
 </tr>
 </table>

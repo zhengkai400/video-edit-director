@@ -12,36 +12,41 @@
 
 ## 样片预览
 
-点击分类名或动图，查看样片、配置和使用方法。
+选择分类，查看完整样片、示例配置和使用方法。
 
 <table>
 <tr>
 <td width="240" align="center" valign="top">
 <strong><a href="effects/intros/">开场特效</a></strong><br>
 <a href="effects/intros/"><img src="docs/departure.gif" width="240" height="180" alt="开场特效 · 涂鸦开场"></a><br>
-<sub>涂鸦 · 水雾 · 撕纸 · 快闪</sub>
+<sub>涂鸦 · 水雾 · 撕纸 · 快闪</sub><br>
+<a href="effects/intros/">点击查看更多 →</a>
 </td>
 <td width="240" align="center" valign="top">
 <strong><a href="effects/transitions/">转场特效</a></strong><br>
 <a href="effects/transitions/"><img src="docs/portal.gif" width="240" height="180" alt="转场特效 · 文字穿梭转场"></a><br>
-<sub>画面破碎 · 文字穿梭</sub>
+<sub>画面破碎 · 文字穿梭</sub><br>
+<a href="effects/transitions/">点击查看更多 →</a>
 </td>
 <td width="240" align="center" valign="top">
 <strong><a href="effects/visual/">视觉特效</a></strong><br>
 <a href="effects/visual/"><img src="docs/popout.gif" width="240" height="180" alt="视觉特效 · 裸眼 3D 出框"></a><br>
-<sub>裸眼 3D 出框 · 人物定格</sub>
+<sub>裸眼 3D 出框 · 人物定格</sub><br>
+<a href="effects/visual/">点击查看更多 →</a>
 </td>
 </tr>
 <tr>
 <td width="240" align="center" valign="top">
 <strong><a href="effects/adjustments/">画面处理</a></strong><br>
 <a href="effects/adjustments/"><img src="docs/golden-wake.gif" width="240" height="180" alt="画面处理 · 正片叠底调色"></a><br>
-<sub>正片叠底调色 · 移动马赛克</sub>
+<sub>正片叠底调色 · 移动马赛克</sub><br>
+<a href="effects/adjustments/">点击查看更多 →</a>
 </td>
 <td width="240" align="center" valign="top">
 <strong><a href="effects/endings/">片尾特效</a></strong><br>
 <a href="effects/endings/"><img src="docs/curtain.gif" width="240" height="180" alt="片尾特效 · 电影感闭幕"></a><br>
-<sub>电影感闭幕</sub>
+<sub>电影感闭幕</sub><br>
+<a href="effects/endings/">点击查看更多 →</a>
 </td>
 </tr>
 </table>
