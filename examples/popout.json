@@ -1,0 +1,32 @@
+{
+  "style": "popout",
+  "ratio": "16:9",
+  "title": "花舞",
+  "shots": [
+    {
+      "file": "media/flowers.mp4",
+      "in": 12.9,
+      "out": 16.9
+    }
+  ],
+  "popout": {
+    "matte": "media/person.mkv",
+    "top": 0.412,
+    "bottom": 0.172,
+    "close": [
+      0.75,
+      1.77
+    ],
+    "reveal": [
+      1.62,
+      2.1
+    ],
+    "release": [
+      3.62,
+      4.0
+    ],
+    "title_y": 0.381,
+    "title_width": 0.691,
+    "spill": "top"
+  }
+}

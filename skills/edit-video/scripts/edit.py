@@ -1,5 +1,6 @@
 """本地剪辑：先预览四秒（D04 开屏快闪五秒），确认后再导出全片。"""
 import argparse
+from fractions import Fraction
 import hashlib
 from importlib import import_module
 import json
@@ -48,7 +49,8 @@ def save(path, data):
 def info(path):
     raw = subprocess.check_output([
         PROBE, "-v", "error", "-protocol_whitelist", "file", "-print_format", "json",
-        "-show_entries", "format=duration:stream=codec_type,width,height,duration,pix_fmt,nb_frames,color_range,color_space,color_transfer,color_primaries",
+        "-show_entries", "format=duration:stream=codec_type,width,height,duration,pix_fmt,nb_frames,"
+                         "avg_frame_rate,r_frame_rate,start_time,color_range,color_space,color_transfer,color_primaries",
         str(path.resolve()),
     ])
     return json.loads(raw)
@@ -104,9 +106,36 @@ def flash_inputs(cfg, base, sources):
         fail("开屏快闪须在五秒预览内露出正片，请减少照片或缩短每张时长。")
 
 
+def popout_inputs(cfg, base, sources):
+    """The matte is pre-aligned to the first four seconds of the cropped edit."""
+    options = cfg.get("popout")
+    if not isinstance(options, dict) or not options.get("matte"):
+        fail("裸眼 3D 出框需要 popout.matte：黑底白前景的灰度遮罩视频。")
+    matte = local(base, options["matte"])
+    video = stream(info(matte), "video")
+    if not video:
+        fail("popout.matte 中没有视频流。")
+    width, height = SIZES[cfg["ratio"]]
+    if (video["width"], video["height"]) != (width, height):
+        fail(f"popout.matte 需匹配裁切后画幅 {width}×{height}，请重新生成遮罩。")
+    rate = video.get("avg_frame_rate")
+    if rate in (None, "0/0"):
+        rate = video.get("r_frame_rate")
+    if not rate or rate == "0/0" or Fraction(rate) != FPS:
+        fail(f"popout.matte 需为 {FPS} fps。")
+    # Some containers (notably Matroska) omit nb_frames. The renderer also
+    # checks the decoded length, so a missing header count is not conclusive.
+    if float(video.get("start_time", 0)) != 0 or int(video.get("nb_frames", WINDOW)) != WINDOW:
+        fail(f"popout.matte 应从零秒开始，恰好 {WINDOW} 帧。")
+    from popout import validate
+    options["matte"] = str(matte)
+    validate(options)
+    sources[matte] = None
+
+
 def project(path, picking=False):
     cfg = load(path)
-    fields(cfg, ["style", "ratio", "title", "font", "shots", "sfx", "strength", "look", "paper", "flash"])
+    fields(cfg, ["style", "ratio", "title", "font", "shots", "sfx", "strength", "look", "paper", "flash", "popout"])
     if cfg.get("ratio") not in SIZES or cfg.get("style") not in STYLES:
         fail("可选 style：" + ", ".join(STYLES) + "；ratio：16:9 / 9:16。")
     grade = TECHNIQUES[cfg["style"]].grade_module
@@ -118,6 +147,8 @@ def project(path, picking=False):
         fail("只有撕纸开场支持 paper 配置。")
     if "flash" in cfg and cfg["style"] != "flash":
         fail("只有开屏快闪支持 flash 配置。")
+    if "popout" in cfg and cfg["style"] != "popout":
+        fail("只有裸眼 3D 出框支持 popout 配置。")
     if picking and not tracker and cfg["style"] != "paper":
         fail("pick 仅用于移动马赛克和撕纸开场。")
     if grade:
@@ -174,6 +205,10 @@ def project(path, picking=False):
         total = timing[1][2]
     if cfg["style"] == "flash":
         flash_inputs(cfg, base, sources)
+    if cfg["style"] == "popout":
+        if timing[0][2] < WINDOW:
+            fail("裸眼 3D 出框的第一段镜头至少需要四秒。")
+        popout_inputs(cfg, base, sources)
     total += intro_frames(cfg)
     window = TECHNIQUES[cfg["style"]].preview_seconds
     if total < window * FPS:
@@ -186,7 +221,8 @@ def project(path, picking=False):
             sources[obj] = None
             cfg[key] = str(obj)
     # Match approvals to the exact inputs, timeline and renderer, not a filename.
-    files = sorted(HERE.glob("*.py")) + sorted((HERE.parent / "assets").glob("*.svg"))
+    files = (sorted(HERE.glob("*.py")) + sorted(HERE.glob("*.swift"))
+             + sorted((HERE.parent / "assets").glob("*.svg")))
     fingerprints = [sha(p) for p in [path, *sources, *files]]
     digest = hashlib.sha256("".join(fingerprints).encode()).hexdigest()
     return cfg, timing, total, digest
@@ -406,7 +442,7 @@ def render(args):
                 extra = {}
                 if technique.needs_first_frame:
                     extra["first_frame"] = first_image(shots[0], size)
-                if intro_frames(cfg):
+                if intro_frames(cfg) or cfg["style"] == "popout":
                     extra["options"] = cfg[cfg["style"]]
                 if technique.overlap_pair:
                     src, start, count, _, _, _, crop = shots[0]
@@ -504,6 +540,12 @@ def init(args):
         flash_inputs({"flash": cfg["flash"].copy()}, root, {})
     elif any(getattr(args, name, None) is not None for name in ("cover", "photos", "step", "axis")):
         fail("--cover、--photos、--step、--axis 仅用于开屏快闪。")
+    if args.style == "popout":
+        if not args.matte:
+            fail("裸眼 3D 出框请指定 --matte mask.mkv。")
+        cfg["popout"] = {"matte": os.path.relpath(local(Path.cwd(), args.matte), root)}
+    elif getattr(args, "matte", None) is not None:
+        fail("--matte 仅用于裸眼 3D 出框。")
     save(args.project, cfg)
     print(args.project.resolve())
 
@@ -520,6 +562,7 @@ def main():
     start.add_argument("--ratio", choices=list(SIZES), default="16:9")
     start.add_argument("--title", default="My Vlog")
     start.add_argument("--cover", help="D04 开屏封面图片")
+    start.add_argument("--matte", help="V01 与裁好画面同步的 4 秒灰度遮罩视频（黑底白前景）")
     start.add_argument("--photos", nargs="+", help="D04 快闪照片，按播放顺序指定")
     start.add_argument("--step", type=float, help="D04 每张照片的秒数（默认 0.1）")
     start.add_argument("--axis", choices=["x", "y"], help="D04 水平 x / 垂直 y 展开（默认 y）")

@@ -60,6 +60,11 @@ Preview the first **four seconds** (five for D04) before exporting your edit. Ru
 <a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/flash.mp4"><img src="docs/flash.gif" width="240" height="180" alt="山海票根从中间打开，25 张旅行照快切，立体相册转到海浪，铺满画面接实拍。"></a><br>
 <a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/flash.mp4">山海</a> · <a href="examples/flash.json">配置</a>
 </td>
+<td width="240" align="center" valign="top">
+<strong>V01 · 裸眼 3D 出框</strong><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/popout.mp4"><img src="docs/popout.gif" width="240" height="180" alt="舞者在花田转身，抬手越过黑边，遮住身后的花舞二字。"></a><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/popout.mp4">花舞</a> · <a href="examples/popout.json">配置</a>
+</td>
 </tr>
 </table>
 
@@ -75,6 +80,7 @@ Preview the first **four seconds** (five for D04) before exporting your edit. Ru
 | **T02** `portal` | 第二个镜头先在片名内播放，再穿过一笔进入新场景 | MP4 + 第一镜头镂空 MOV · [示例配置](examples/portal.json) · [时间规则](skills/edit-video/references/timeline.md#t02-文字穿梭转场) |
 | **D03** `paper` | 将首帧分成四块，按拍点拼好后从原入点开始播放 | MP4 + 透明 MOV · [示例配置](examples/paper.json) · [描边和拍点](skills/edit-video/references/timeline.md#d03-撕纸开场) |
 | **D04** `flash` | 封面从中间打开，照片快切后进入立体相册，正面卡片放大接实拍 | 5 秒 MP4 + MOV · [配置](examples/flash.json) · [开屏参数](skills/edit-video/references/timeline.md#d04-开屏快闪) |
+| **V01** `popout` | 人物或物体越过画框，遮住身后的片名 | MP4 + 透明 MOV · [配置](examples/popout.json) · [遮罩与出框](skills/edit-video/references/timeline.md#v01-裸眼-3d-出框) |
 
 横屏 1920×1080、竖屏 1080×1920，默认居中裁切，30 fps。支持指定本地开场音效。M01 跟随用户框选的区域，不自动识别物体类别、不自动找高光或识别语音。小窗为裁切预览。完整画幅及声音请看 MP4。
 
@@ -138,6 +144,12 @@ python3 skills/edit-video/scripts/edit.py preview examples/paper.json --work wor
 
 ```bash
 python3 skills/edit-video/scripts/edit.py preview examples/flash.json --work work-flash
+```
+
+**裸眼 3D 出框：** 适合抬手、转身或物体越过画框的镜头。在[示例配置](examples/popout.json)中替换第一段视频及其四秒黑底白前景遮罩。示例读取 `examples/media/flowers.mp4` 的 12.9–16.9 秒，以及从 0 秒开始、30 fps 共 120 帧的 `examples/media/person.mkv`。遮罩要匹配取景和入点。[遮罩说明](skills/edit-video/references/timeline.md#v01-裸眼-3d-出框)提供可选的 macOS 本地人像初抠命令，其他平台可直接使用自备遮罩。请放大检查发丝和指尖。
+
+```bash
+python3 skills/edit-video/scripts/edit.py preview examples/popout.json --work work-popout
 ```
 
 **给自己的视频调色：** 换用一段至少 4 秒的 SDR BT.709 视频。下面的命令从片头开始，用默认强度 0.75。默认使用 `natural`，保留旧版效果。需要样片的金色调时，在 JSON 顶层添加 `"look": "golden"` 和 `"strength": 0.95`。

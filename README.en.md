@@ -58,6 +58,11 @@ Click a preview or title to watch the MP4. **D04 contains rapid photo cuts.** **
 <a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/flash.mp4"><img src="docs/flash.gif" width="240" height="180" alt="A travel poster opens onto a photo montage. A rotating card fills the screen with moving waves."></a><br>
 <a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/flash.mp4">Peaks to Coast</a> · <a href="examples/flash.json">Config</a>
 </td>
+<td width="240" align="center" valign="top">
+<strong>V01 · Pop-out effect</strong><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/popout.mp4"><img src="docs/popout.gif" width="240" height="180" alt="The dancer reaches over a white brush title and breaks through the top edge."></a><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/popout.mp4">Wildflower Dance</a> · <a href="examples/popout.json">Config</a>
+</td>
 </tr>
 </table>
 
@@ -73,6 +78,7 @@ Click a preview or title to watch the MP4. **D04 contains rapid photo cuts.** **
 | **T02** `portal` | The next shot plays inside the title. Fly through a stroke to enter the new scene. | MP4 and the first shot with alpha · [Config](examples/portal.json) · [Timing](skills/edit-video/references/timeline.en.md#t02-text-fly-through) |
 | **D03** `paper` | Assemble the first frame from four torn pieces, then play the shot from its in point. | MP4 and transparent MOV · [Config](examples/paper.json) · [Cuts and timing](skills/edit-video/references/timeline.en.md#d03-torn-paper-intro) |
 | **D04** `flash` | Split a poster, flip through photos and fly through a rotating card into live video. | 5 s MP4 + MOV · [Config](examples/flash.json) · [Timing](skills/edit-video/references/timeline.en.md#d04-flash-reveal) |
+| **V01** `popout` | A moving foreground crosses the letterbox bars and hides the title behind it. | MP4 + MOV · [Config](examples/popout.json) · [Matte and framing](skills/edit-video/references/timeline.en.md#v01-pop-out-effect) |
 
 Output is 1920×1080 landscape or 1080×1920 portrait at 30 fps, with a centered crop by default. You can add a local sound effect. The small GIFs are cropped and silent. Open the MP4 for the full frame and audio. The editor does not automatically identify objects, find highlights or transcribe speech.
 
@@ -150,6 +156,14 @@ Supply your own cover, 25 photos in playback order and a video. Paths in [flash.
 
 ```bash
 python3 skills/edit-video/scripts/edit.py preview examples/flash.json --work work-flash
+```
+
+### Pop-out effect
+
+Start with a shot of a person raising a hand or an object crossing the frame. Use a matching white-on-black matte for the first four seconds of the chosen edit. [Matte guide](skills/edit-video/references/timeline.en.md#v01-pop-out-effect) includes an optional local person-mask tool for macOS. Other platforms can supply a matte directly. The [example](examples/popout.json) expects `examples/media/flowers.mp4` (12.9–16.9 s) and `examples/media/person.mkv` (120 frames at 30 fps starting at zero). The mask must follow the same crop and timing. Review hair and fingers at full size.
+
+```bash
+python3 skills/edit-video/scripts/edit.py preview examples/popout.json --work work-popout
 ```
 
 ### Color grading

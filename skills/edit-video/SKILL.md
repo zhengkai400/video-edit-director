@@ -1,6 +1,6 @@
 ---
 name: edit-video
-description: "剪辑用户提供的本地视频：按镜头取段、拼接、保留原声，制作手写涂鸦、水雾擦除、撕纸拼贴、开屏快闪与立体相册开场和透明 MOV，进行正片叠底调色与同帧对比，制作画面破碎、动态镂空片名与双镜头文字穿梭转场，或为框选的移动目标跟踪打码。Use for local video editing with four-second previews (five for D04), doodle, fog and torn paper reveals, split-screen photo flashes and 3D carousels, multiply grading, tracked pixelation, shatter titles and text fly-through transitions. Not for generating source footage or publishing it."
+description: "剪辑用户提供的本地视频：按镜头取段、拼接、保留原声，制作手写涂鸦、水雾擦除、撕纸拼贴、开屏快闪与立体相册开场、裸眼 3D 出框和透明 MOV，进行正片叠底调色与同帧对比，制作画面破碎、动态镂空片名与双镜头文字穿梭转场，或为框选的移动目标跟踪打码。Use for local video editing with four-second previews (five for D04), doodle, fog and torn paper reveals, split-screen photo flashes and 3D carousels, subject pop-outs with tracked mattes, multiply grading, tracked pixelation, shatter titles and text fly-through transitions. Not for generating source footage or publishing it."
 ---
 
 # Video Edit Director
@@ -17,6 +17,7 @@ description: "剪辑用户提供的本地视频：按镜头取段、拼接、保
    - D02 水雾擦除用 `mist`，不是把字画成白色。先核对首帧裁切和字内主体。请看[水雾开场](references/timeline.md#d02-水雾擦除开场)；第一镜头尽量保持连续，检查关键动作是否在擦开后可见。玻璃层包含源帧信息，禁止跨素材误用。
    - D03 [撕纸开场](references/timeline.md#d03-撕纸开场)用 `paper`。先定入点、取景和五个拍点。可用 `pick` 打开首帧描边页，勿上传含图页面。只用静帧做四片拼贴，第五拍才同步开始原片和原声，不能跳过开头。开场增加总时长。
    - D04 [开屏快闪](references/timeline.md#d04-开屏快闪)用 `flash`。确认封面、照片顺序、展开方向、节奏、片名和第一段视频的入点。先提醒用户有快速切换，避免相邻照片明暗反差过大。核对五秒试片中从立体相册到实拍的衔接，原声与实拍同步开始。透明 MOV 含照片及首帧，不要上传私人图层。
+   - V01 [裸眼 3D 出框](references/timeline.md#v01-裸眼-3d-出框)用 `popout`。先选至少四秒、主体确实会越过画框的连续实拍。按入点、比例和裁切准备逐帧前景遮罩；macOS 可用 Vision 初抠，其他平台也可自备遮罩。检查发丝、指尖、遮挡与标题前后关系。若下半身与背景混在一起，改用 `spill: "top"`，不要把初抠说成精修或把效果说成双目 3D。遮罩和图层含主体轮廓，勿公开私人素材。
    - T02 [文字穿梭转场](references/timeline.md#t02-文字穿梭转场)用 `portal`。两段同步起播，第一段取四秒，第二段至少四秒。确认片名及字内的第二段主体。核对穿过实心笔画后第二段不中断、不重播，声音按两段交叉淡化。MOV 含第一段实拍，不是纯遮罩。
 3. 以绝对路径调用 `init <项目.json> <视频...> --style doodle --ratio 16:9`，或直接写一个新 JSON。使用 `preview <项目.json> --work <新目录>`。预览只取开头四秒，D04 取五秒。原视频只读；不擅自上传、下载素材、换声、加音乐或覆盖已确认版本。
 4. 先静音查看实际 MP4 的裁切、剪点和转场，再以正常速度带声检查节奏；放大检查笔触、标题是否完整、画面四角有没有黑边。短片有跨镜头动作时检查接触和连续性，不能用定格或拉伸补表演。保留已确认的其它部分。技术报告不代表观感通过，不能完成的检查要说清楚。

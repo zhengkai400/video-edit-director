@@ -114,3 +114,12 @@ The finished MP4 and GIF are demonstration media, not MIT-licensed stock footage
 - 正面卡片使用 *Waves coming to the beach* 在 0.4 秒入点的首帧，随后从该入点播放。票根封面、手绘字标和透视动画为本次制作。剪法参考悦悦学剪辑的开屏快闪教程，未使用教程画面、声音或配乐。
 - OpenAI Sound 生成快门、铃声与气流拟音，按 25 次切换、相册旋转和放大衔接重新剪接混音。公开示例不含独立音效或原片。
 - MP4 SHA-256: `33a98a3e69b497c3f1284bcdcee810925e23c2ea9fd54aed8dfdca6653681082`
+
+## V01 · 花舞
+
+[4 秒有声 MP4](popout.mp4) · [动图](../docs/popout.gif) · [配置](popout.json)
+
+- 画面：[Mixkit · Girl dancing happily in a field of flowers](https://mixkit.co/free-stock-video/girl-dancing-happily-in-a-field-of-flowers-4702/)，本地留档标注 [Mixkit Stock Video Free License](https://mixkit.co/license/#videoFree)。与 D02 同一条 1920×1080 实拍，取 12.9–16.9 秒，保留真实舞步。样片及 GIF 不适用代码 MIT 许可，不能作为素材库再分发。
+- Apple Vision 本地初抠后，针对蓝天补回快速抬手时的轮廓，并柔化边缘。红裙和花丛颜色相近，只让上半身越过上沿。片名「花舞」独立绘制。使用时请换成自己对齐的遮罩，初抠工具不会自动还原特定镜头的修边。未打包原片及遮罩。
+- 剪法参考用户提供的小红书「无极」裸眼 3D 教程。未使用教程画面、音乐、配音或字体。花田风声、薄绸与轻响为 OpenAI Sound 生成的拟音，按舞者动作重新剪接。示例配置默认沿用你的视频原声。
+- MP4 SHA-256: `c554bfd1b952df4b782836bb705065d74f72a512e8711f47bb74d3f1278a874c`

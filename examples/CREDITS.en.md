@@ -114,3 +114,12 @@ The finished edit and GIF are not covered by the code MIT license. Images 01–2
 - The front card opens into *Waves coming to the beach* from 0.4 s. The poster, lettering and perspective animation were created for this edit. Technique reference: 悦悦学剪辑’s flash reveal tutorial. No tutorial audio, video or music was reused.
 - OpenAI Sound generated the camera clicks, bell and air effects. The edit times them to the 25 cuts, the orbit and the push. The portable example does not include the standalone sound effects or media.
 - MP4 SHA-256: `33a98a3e69b497c3f1284bcdcee810925e23c2ea9fd54aed8dfdca6653681082`
+
+## V01 · Wildflower Dance
+
+[4-second MP4](popout.mp4) · [GIF](../docs/popout.gif) · [Settings](popout.json)
+
+- Footage: [Mixkit · Girl dancing happily in a field of flowers](https://mixkit.co/free-stock-video/girl-dancing-happily-in-a-field-of-flowers-4702/) ([Mixkit Stock Video Free License](https://mixkit.co/license/#videoFree)). The same 1920×1080 shot as D02, 12.9–16.9 s. V01 preserves the movement and uses a moving foreground matte, a closing frame and hand-drawn lettering. The finished MP4 and GIF are not MIT-licensed stock.
+- The example uses a local Apple Vision first pass with extra edge work against the sky. It protects the upper body only because the skirt blends into the flowers. Use your own aligned mask; neither the footage nor masks are bundled. The script alone will not reproduce the shot-specific corrections.
+- Technique reference: the supplied Xiaohongshu “无极” pop-out tutorial. No tutorial pixels, music, voices or typefaces are included. OpenAI Sound generated the field ambience, cloth and light chime effects. They were edited to the dancer’s movement. The example JSON uses the sound of your own video by default.
+- MP4 SHA-256: `c554bfd1b952df4b782836bb705065d74f72a512e8711f47bb74d3f1278a874c`

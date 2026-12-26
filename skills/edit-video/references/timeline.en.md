@@ -115,3 +115,45 @@ python3 "$CLI" preview trip.json --work work-flash
 - **Title:** top-level `title` defaults to `My Vlog`. With no `font` specified, `旅行 Vlog` and `旅行Vlog` use built-in hand lettering, so no font installation is needed. Use a single line of up to 24 characters for custom titles and set `font` to a local file if needed. An empty string hides the title.
 - **Timing:** frame numbers start at zero. The carousel and push-in take 61 frames. The intro adds `lead = split + 61` frames without skipping any source footage. For 25 photos at 0.1 seconds each, `review.json` reports `"flash_frames": [75, 136]`: the carousel begins at frame 75 and the first shot and its sound start at frame 136 (about 4.53 seconds). The five-second preview has 150 frames, so this example needs at least 14 frames of video. Set top-level `sfx` to add a local effect from time zero.
 - **Overlay:** the silent five-second ProRes 4444 `overlay.mov` **contains the cover, photos and first video frame**. It is not a generic mask. When compositing manually, place it over black at frame zero. Start the video and sound at frame `lead`, where the overlay becomes fully transparent. Keep private overlays offline. If you change any source or setting, preview again in a new directory.
+
+## V01 Pop-out effect
+
+`popout` brings in black bars and places a title behind the foreground during the first four seconds. As a person raises a hand, the fingers pass in front of the letters and over the bar. The motion comes from the footage, not a generated performance or stereoscopic 3D. Nothing outside the recorded frame can be recovered. **Select at least four seconds from the first shot.** The video and its sound start together at the in point. The effect adds no time.
+
+**Align the matte first.** Choose `in`, `ratio` and `crop_x` before making a grayscale video of the first four seconds of the cropped shot. White reveals the original subject, black keeps the graphics and gray softens edges. The matte must start at time zero and contain exactly 120 frames at a constant 30 fps. Use 1920×1080 for landscape or 1080×1920 for portrait. Bake in the orientation rather than relying on rotation metadata. Realign the matte after changing the clip, in point or crop.
+
+- **Any platform:** supply your own per-frame matte in `popout.matte`. Rendering does not perform segmentation, loop a matte or pad missing frames.
+- **Optional on macOS 12+:** with `swiftc`, FFmpeg (including the FFV1 encoder) and ffprobe, use Apple Vision for an initial person matte. The helper writes a silent, lossless grayscale video. Pass an unused `.mkv` path to `--output`. Run the following from the repository root. Match `--start` (default 0) and `--crop-x` (default 0.5) to the first shot. For an installed skill, use absolute script paths and work in your own directory.
+
+```sh
+python3 skills/edit-video/scripts/person_mask.py media/flowers.mp4 --start 12.9 --ratio 16:9 --output media/person.mkv
+```
+
+Save this project as `flowers.json` (the example needs at least 16.9 seconds of footage). Alternatively, pass `--style popout --matte media/person.mkv` to `init`, then edit the in point and the breakout side.
+
+```json
+{
+  "style": "popout",
+  "ratio": "16:9",
+  "title": "花舞",
+  "shots": [{"file": "media/flowers.mp4", "in": 12.9, "out": 16.9, "crop_x": 0.5}],
+  "popout": {"matte": "media/person.mkv", "spill": "top"}
+}
+```
+
+```sh
+python3 skills/edit-video/scripts/edit.py preview flowers.json --work work-popout
+```
+
+All `popout` fields except `matte` are optional:
+
+| Field | Default | How to use it |
+| --- | --- | --- |
+| `spill` | `"both"` | Use both bars for a clearly visible, unobstructed subject. Use `"top"` or `"bottom"` to keep the opposite bar solid. The selected bar must have nonzero height. |
+| `top`, `bottom` | 0.38, 0.18 | Maximum bar heights as fractions of frame height. Each is 0–1; their sum must be positive and no greater than 0.86. |
+| `close`, `reveal`, `release` | [0.75, 1.75], [1.6, 2.08], [3.58, 4.0] | Bring in the bars, introduce the title, then restore the full frame. Each interval is in seconds from the start of the shot: 0 ≤ start < end ≤ 4. The first two may overlap but must finish by the start of the last. |
+| `title_y`, `title_width` | 0.39, 0.70 | Vertical center measured from the top (0–1) and target width as a fraction of frame width (0.1–1). Title height is capped at 76% of frame height. |
+
+Use a single line of up to 32 characters for the top-level `title`; set it to `""` to hide it. With no `font` specified, “花舞” uses the included hand lettering, so it requires no installed font. Supply a local font for other titles if needed.
+
+**Review the preview.** Compare hair, fingers and edges crossing the bars against the original, frame by frame. Look for misalignment, halos, flicker and clipped limbs. In the example the red skirt blends into the flowers, so `top` keeps the lower bar intact. The sample also uses an extra edge correction against the blue sky after the initial Vision pass. The command above does not reproduce that correction. Fix any remaining gaps in the matte and preview again in a new directory. Align the transparent bars and title in `overlay.mov` with frame zero of the same cropped shot. Both the overlay and the matte reveal the subject's silhouette.
