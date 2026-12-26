@@ -43,6 +43,11 @@ Preview the first **four seconds** before exporting your edit. Runs locally in C
 <a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/mist.mp4"><img src="docs/mist.gif" width="240" height="180" alt="透过 Daily Vlog 字形看见花田，水雾从左向右擦开，露出正在转身的人物"></a><br>
 <a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/mist.mp4">Daily Vlog</a> · <a href="examples/mist.json">配置</a>
 </td>
+<td width="240" align="center" valign="top">
+<strong>T02 · 文字穿梭转场</strong><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/portal.mp4"><img src="docs/portal.gif" width="240" height="180" alt="青蓝海湾上，海上落日透过 TRAVEL VLOG 的笔画播放，穿过字母 L 后落日铺满画面。"></a><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/portal.mp4">TRAVEL VLOG</a> · <a href="examples/portal.json">配置</a>
+</td>
 </tr>
 </table>
 
@@ -55,6 +60,7 @@ Preview the first **four seconds** before exporting your edit. Runs locally in C
 | **M01** `mosaic` | 在画面上框选物体或局部，跟随位置和大小打码；目标不限类别 | MP4 + 每帧遮罩坐标 CSV · [框选与纠偏](skills/edit-video/references/timeline.md#m01-移动马赛克) |
 | **T01** `shatter` | 画面由左向右碎开，最后让视频在黑底片名字形中继续播放 | MP4 + 透明 MOV · [示例配置](examples/shatter.json) · [画面破碎](skills/edit-video/references/timeline.md#t01-画面破碎) |
 | **D02** `mist` | 起雾的玻璃上，先透出动态片名，再擦开整幅画面 | MP4 + 对应镜头的透明 MOV · [示例配置](examples/mist.json) · [用法](skills/edit-video/references/timeline.md#d02-水雾擦除开场) |
+| **T02** `portal` | 第二个镜头先在片名内播放，再穿过一笔进入新场景 | MP4 + 第一镜头镂空 MOV · [示例配置](examples/portal.json) · [时间规则](skills/edit-video/references/timeline.md#t02-文字穿梭转场) |
 
 横屏 1920×1080、竖屏 1080×1920，默认居中裁切，30 fps。支持指定本地开场音效。M01 跟随用户框选的区域，不自动识别物体类别、不自动找高光或识别语音。小窗为裁切预览。完整画幅及声音请看 MP4。
 
@@ -96,6 +102,14 @@ python3 skills/edit-video/scripts/edit.py preview examples/shatter.json --work w
 ```
 
 预览目录中的 `overlay.mov` 只有黑色遮罩和透明通道，可叠到其他镜头上。用亮度较高、细节仍在移动的画面填字，避免字形落在暗处。
+
+**制作文字穿梭转场：** 选冷暖或明暗反差明显的两段视频，分别放在 `media/bay.mp4` 和 `media/sunset.mp4`。在 [示例配置](examples/portal.json) 中填写短片名，第一段取整整四秒（示例取 7–11 秒），第二段至少四秒。两段同时起播。
+
+```bash
+python3 skills/edit-video/scripts/edit.py preview examples/portal.json --work work-portal
+```
+
+检查字内的第二段画面是否从头就在动。导出总长等于第二段所取时长，不是两段相加。透明 MOV 含第一段画面，字形位置可透出下方的第二段。
 
 **给自己的视频调色：** 换用一段至少 4 秒的 SDR BT.709 视频。下面的命令从片头开始，用默认强度 0.75。默认使用 `natural`，保留旧版效果。需要样片的金色调时，在 JSON 顶层添加 `"look": "golden"` 和 `"strength": 0.95`。
 

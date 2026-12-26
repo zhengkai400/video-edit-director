@@ -1,6 +1,6 @@
 ---
 name: edit-video
-description: "剪辑用户提供的本地视频：按镜头取段、拼接、保留原声，制作手写涂鸦、水雾擦除开场和透明 MOV，进行正片叠底调色与同帧对比，制作画面破碎与动态镂空片名，或为框选的移动目标跟踪打码。Use for local video editing with four-second previews, doodle and fog reveals, multiply grading, tracked pixelation and shatter titles. Not for generating source footage or publishing it."
+description: "剪辑用户提供的本地视频：按镜头取段、拼接、保留原声，制作手写涂鸦、水雾擦除开场和透明 MOV，进行正片叠底调色与同帧对比，制作画面破碎、动态镂空片名与双镜头文字穿梭转场，或为框选的移动目标跟踪打码。Use for local video editing with four-second previews, doodle and fog reveals, multiply grading, tracked pixelation, shatter titles and text fly-through transitions. Not for generating source footage or publishing it."
 ---
 
 # Video Edit Director
@@ -15,6 +15,7 @@ description: "剪辑用户提供的本地视频：按镜头取段、拼接、保
    - 检查 MP4 和同名 CSV 的逐帧遮挡，尤其转动、遮挡、交叉、出画处。若漂移，按[纠偏方法](references/timeline.md#m01-移动马赛克)补框或拆镜头，不声称自动跟踪确保隐私。
    - T01 画面破碎用 `shatter`。确认片名，选画面中心有足够亮度和运动的片段。请看[时长规则](references/timeline.md#t01-画面破碎)：适合单独处理末段，不要把遮罩误套在长片开头。核对碎片方向、文字留白及末帧字内的真实动感。
    - D02 水雾擦除用 `mist`，不是把字画成白色。先核对首帧裁切和字内主体。请看[水雾开场](references/timeline.md#d02-水雾擦除开场)；第一镜头尽量保持连续，检查关键动作是否在擦开后可见。玻璃层包含源帧信息，禁止跨素材误用。
+   - T02 [文字穿梭转场](references/timeline.md#t02-文字穿梭转场)用 `portal`。两段同步起播，第一段取四秒，第二段至少四秒。确认片名及字内的第二段主体。核对穿过实心笔画后第二段不中断、不重播，声音按两段交叉淡化。MOV 含第一段实拍，不是纯遮罩。
 3. 以绝对路径调用 `init <项目.json> <视频...> --style doodle --ratio 16:9`，或直接写一个新 JSON。使用 `preview <项目.json> --work <新目录>`。仅渲染开头四秒。原视频只读；不擅自上传、下载素材、换声、加音乐或覆盖已确认版本。
 4. 先静音查看实际 MP4 的裁切、剪点和转场，再以正常速度带声检查节奏；放大检查笔触、标题是否完整、画面四角有没有黑边。短片有跨镜头动作时检查接触和连续性，不能用定格或拉伸补表演。保留已确认的其它部分。技术报告不代表观感通过，不能完成的检查要说清楚。
 5. G01 同时查看 comparison.mp4（全程左原片、右调色后，两边各一幅完整画面）和 preview.mp4，检查肤色、暗部纹理和高光。提供预览链接、镜头时间表和可选的透明层或对比片，**停下来等明确确认**。用户只要四秒开场或透明层时到此结束。不要替用户确认。修改后另建目录重新预览。

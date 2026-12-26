@@ -58,6 +58,15 @@ Both clips are listed under the [Mixkit Stock Video Free License](https://mixkit
 - **Reproduction:** Provide the matching footage as `media/meadow.mp4`. The example keeps your clip’s audio by default. Use `sfx` for custom effects. Regenerate the glass layer whenever you change clips; see [fog wipe settings](../skills/edit-video/references/timeline.en.md#d02-fog-wipe).
 - MP4 SHA-256: `cbbdbe35ce851013fad6ea57bab8320330e9877f7129b4f23e34794519a8a03a`.
 
+## T02 · TRAVEL VLOG
+
+[4-second MP4 with sound](portal.mp4) · [Gallery GIF](../docs/portal.gif) · [Example JSON](portal.json)
+
+- Shot A: [Mixkit · Turquoise blue water bay from above](https://mixkit.co/free-stock-video/turquoise-blue-water-bay-from-above-5008/), 7–11 s at 24000/1001 fps. Shot B: [Mixkit · Stunning sunset seen from the sea](https://mixkit.co/free-stock-video/stunning-sunset-seen-from-the-sea-4119/), 0–4 s at 30 fps. Both 1920×1080 source videos are silent. Both pages list the [Mixkit Stock Video Free License](https://mixkit.co/license/#videoFree). The finished MP4 and GIF are demonstrations, not MIT-licensed stock footage.
+- Technique inspired by the text fly-through tutorial by 悦悦学剪辑. A moving alpha mask, bevel and shadow let the viewer pass through the L into the sunset. The demo uses the local Impact font. No tutorial recording, source files or fonts are included.
+- Wind and sea sounds were generated separately with OpenAI Sound, timed to the zoom and mixed. No music. The example configuration uses your own source audio and does not include separate sound files. See [timing and audio](../skills/edit-video/references/timeline.en.md#t02-text-fly-through).
+- MP4 SHA-256: `6d7ac32e9a15179103be03508169bdffcfd9553ed17b7be0d69f976d96ac1bed`.
+
 ## Basic cut test · From Mountains to Lake
 
 [4-second MP4 with sound](straight-cut.mp4) · [GIF preview](../docs/straight-cut.gif) · [Exact cut points](straight-cut.json)

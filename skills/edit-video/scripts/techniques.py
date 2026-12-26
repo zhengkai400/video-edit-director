@@ -12,6 +12,7 @@ class Technique:
     tracking_module: Optional[str] = None
     hold_overlay: bool = False
     needs_first_frame: bool = False
+    overlap_pair: bool = False
 
 
 TECHNIQUES = {
@@ -23,4 +24,6 @@ TECHNIQUES = {
                          overlay_module="shatter", hold_overlay=True),
     "mist": Technique("D02", "水雾擦除开场 · 从镂空片名擦到全幅实拍",
                       overlay_module="mist", needs_first_frame=True),
+    "portal": Technique("T02", "文字穿梭转场 · 穿过片名进入第二个镜头",
+                        overlay_module="portal", overlap_pair=True),
 }

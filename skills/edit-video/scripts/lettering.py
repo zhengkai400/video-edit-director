@@ -1,8 +1,8 @@
-"""Static aperture shared by the glass opener and closing fracture."""
+"""Static aperture used by reveals, portals and closing titles."""
 from PIL import Image, ImageDraw, ImageFont
 
 
-def window_mask(size, title, font, *, slant=.17, width=.71):
+def window_mask(size, title, font, *, slant=.17, width=.71, condensed=False):
     w, h = size
     window = Image.new("L", size)
     text = title.strip()
@@ -14,6 +14,8 @@ def window_mask(size, title, font, *, slant=.17, width=.71):
         "Arial Black.ttf", "ariblk.ttf", "DejaVuSans-Bold.ttf", "Impact.ttf", "impact.ttf",
         "LiberationSans-Bold.ttf", "NotoSansCJK-Bold.ttc", "STHeiti Medium.ttc",
         "msyhbd.ttc", "Hiragino Sans GB.ttc"]
+    if condensed and not font:
+        candidates = ["Impact.ttf", "impact.ttf"] + candidates
     for name in candidates:
         try:
             probe = ImageFont.truetype(name, 40)

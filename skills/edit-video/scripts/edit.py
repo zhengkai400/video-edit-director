@@ -133,6 +133,12 @@ def project(path, picking=False):
         sound = bool(stream(meta, "audio")) and not shot.get("mute")
         timing.append((src, start, frames, sound, video["width"], video["height"], crop_x))
     total = sum(row[2] for row in timing)
+    if TECHNIQUES[cfg["style"]].overlap_pair:
+        if len(timing) != 2 or timing[0][2] != WINDOW or timing[1][2] < WINDOW:
+            fail("文字穿梭需要两个同步播放的镜头：第一段恰好四秒，第二段至少四秒。")
+        if not cfg.get("title", "").strip():
+            fail("文字穿梭需要非空片名。")
+        total = timing[1][2]
     if total < WINDOW:
         fail("镜头合计不足四秒。请换长一点的素材，不做定格补时。")
     for key in ("font", "sfx"):
@@ -207,18 +213,20 @@ def compose(cfg, shots, length, overlay, target, comparison=None):
     tracker_name = TECHNIQUES[cfg["style"]].tracking_module
     tracker = import_module(tracker_name) if tracker_name else None
     inputs, filters, pins, jobs = [], [], [], []
+    pair = TECHNIQUES[cfg["style"]].overlap_pair
     left = length
     for i, (path, start, count, audio, _, _, crop_x) in enumerate(shots):
         if not left:
             break
         count = min(count, left)
-        left -= count
+        if not pair or i != 0:
+            left -= count
         dt = count / FPS
         inputs += ["-protocol_whitelist", "file", "-ss", str(start), "-t", f"{dt:.9f}", "-i", str(path)]
         vf = video_filter((width, height), crop_x, count, scale_options)
         if tracker:
             jobs.append((tracker.decoder(FF, path, start, vf), count, cfg["shots"][i]["targets"]))
-        else:
+        elif not pair or i != 0:
             filters.append(f"[{i}:v:0]{vf}[v{i}]")
         audio_in = f"[{i}:a:0]aresample=48000" if audio else "anullsrc=r=48000:cl=stereo"
         filters.append(
@@ -227,7 +235,13 @@ def compose(cfg, shots, length, overlay, target, comparison=None):
         pins.append(f"[a{i}]" if tracker else f"[v{i}][a{i}]")
     n = len(pins)
     images = None
-    if tracker:
+    if pair:
+        # A's picture is already in the alpha overlay. The two clips start
+        # together, and the soundtrack crosses over as the aperture opens.
+        filters += ["[v1]null[cut]", "[a0]afade=t=out:st=2.4:d=1.16[leaving]",
+                    "[a1]afade=t=in:st=2.4:d=1.16[arriving]",
+                    "[leaving][arriving]amix=inputs=2:duration=longest:normalize=0[live]"]
+    elif tracker:
         filters.append("".join(pins) + f"concat=n={n}:v=0:a=1[live]")
         inputs += ["-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{width}x{height}",
                    "-framerate", str(FPS), "-i", "pipe:0"]
@@ -341,6 +355,12 @@ def render(args):
                 extra = {}
                 if technique.needs_first_frame:
                     extra["first_frame"] = first_image(shots[0], size)
+                if technique.overlap_pair:
+                    src, start, count, _, _, _, crop = shots[0]
+                    extra["foreground"] = [
+                        FF, "-v", "error", "-nostdin", "-xerror", "-protocol_whitelist", "file",
+                        "-ss", str(start), "-i", str(src), "-map", "0:v:0", "-an",
+                        "-vf", video_filter(size, crop, count)]
                 make_overlay(overlay, *size, FPS, cfg.get("title", "My Vlog"),
                              cfg.get("font"), FF, **extra)
                 outputs.append("overlay.mov")
@@ -361,6 +381,9 @@ def render(args):
             "outputs": {x: sha(tmp / x) for x in outputs},
             "status": "exported_after_confirmation" if release else "awaiting_user_review",
         }
+        if technique.overlap_pair:
+            report["overlap_seconds"] = WINDOW/FPS
+            report["audio_crossfade"] = [2.4, 3.56]
         if technique.grade_module:
             report["strength"] = cfg["strength"]
             report["look"] = cfg["look"]
@@ -406,6 +429,10 @@ def init(args):
         shots.append({"file": os.path.relpath(path, root), "in": 0})
         if TECHNIQUES[args.style].tracking_module:
             shots[-1]["targets"] = []
+    if TECHNIQUES[args.style].overlap_pair:
+        if len(shots) != 2 or not args.title.strip():
+            fail("文字穿梭需要两段视频和非空片名。")
+        shots[0]["out"] = WINDOW / FPS
     save(args.project, {"ratio": args.ratio, "style": args.style, "title": args.title, "shots": shots})
     print(args.project.resolve())
 

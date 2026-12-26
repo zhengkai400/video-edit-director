@@ -41,6 +41,11 @@ Click a preview or title to watch the four-second MP4. **Config** opens its JSON
 <a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/mist.mp4"><img src="docs/mist.gif" width="240" height="180" alt="Moving footage shows through the words Daily Vlog. A wipe reveals a dancer in a field of flowers."></a><br>
 <a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/mist.mp4">Daily Vlog</a> · <a href="examples/mist.json">Config</a>
 </td>
+<td width="240" align="center" valign="top">
+<strong>T02 · Text fly-through</strong><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/portal.mp4"><img src="docs/portal.gif" width="240" height="180" alt="A sunset moves inside TRAVEL VLOG over a blue bay. The letters grow until the sunset fills the screen."></a><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/portal.mp4">TRAVEL VLOG</a> · <a href="examples/portal.json">Config</a>
+</td>
 </tr>
 </table>
 
@@ -53,6 +58,7 @@ Click a preview or title to watch the four-second MP4. **Config** opens its JSON
 | **M01** `mosaic` | Select a moving object or a detail such as a label. The pixelated area tracks its position and size. | MP4 and per-frame mask coordinates in CSV · [Selection and corrections](skills/edit-video/references/timeline.en.md#m01-tracking-mosaic) |
 | **T01** `shatter` | The image breaks apart from left to right, leaving moving footage inside the title on black. | MP4 and a transparent MOV · [Config](examples/shatter.json) · [Timing](skills/edit-video/references/timeline.en.md#t01-shatter-title) |
 | **D02** `mist` | See the scene through letters on fogged glass, then watch the glass wipe clear. | MP4 and a transparent MOV specific to this shot · [Config](examples/mist.json) · [Settings](skills/edit-video/references/timeline.en.md#d02-fog-wipe) |
+| **T02** `portal` | The next shot plays inside the title. Fly through a stroke to enter the new scene. | MP4 and the first shot with alpha · [Config](examples/portal.json) · [Timing](skills/edit-video/references/timeline.en.md#t02-text-fly-through) |
 
 Output is 1920×1080 landscape or 1080×1920 portrait at 30 fps, with a centered crop by default. You can add a local sound effect. The small GIFs are cropped and silent. Open the MP4 for the full frame and audio. The editor does not automatically identify objects, find highlights or transcribe speech.
 
@@ -102,6 +108,16 @@ python3 skills/edit-video/scripts/edit.py preview examples/shatter.json --work w
 ```
 
 Choose a bright, moving subject behind the letters. The MOV contains only a black mask with transparency, so you can reuse it over other footage. The effect starts at the beginning of the timeline. To use it as an outro, process the last four seconds separately.
+
+### Text fly-through
+
+Choose two clips with contrasting colors. Put them at `media/bay.mp4` and `media/sunset.mp4`. In [portal.json](examples/portal.json), set a short title and select exactly four seconds of the first clip (the example uses 7–11 seconds) and at least four seconds of the second clip. Both start together.
+
+```bash
+python3 skills/edit-video/scripts/edit.py preview examples/portal.json --work work-portal
+```
+
+Check that the second shot moves inside the title from the first frame. The export lasts as long as the selected part of shot two, not the sum of both clips. The MOV contains the first shot, with a transparent opening for the second.
 
 ### Color grading
 

@@ -58,6 +58,15 @@ The finished MP4 and GIF are demonstration media, not MIT-licensed stock footage
 - 复现画面请自行取得对应素材并放在 `media/meadow.mp4`。示例配置默认保留自备素材原声，可用 `sfx` 指定音效。换片后需重新生成雾面，详见[水雾擦除用法](../skills/edit-video/references/timeline.md#d02-水雾擦除开场)。
 - MP4 SHA-256：`cbbdbe35ce851013fad6ea57bab8320330e9877f7129b4f23e34794519a8a03a`。
 
+## T02 · TRAVEL VLOG
+
+[4 秒有声 MP4](portal.mp4) · [小窗动图](../docs/portal.gif) · [示例配置](portal.json)
+
+- 第一段：[Mixkit · Turquoise blue water bay from above](https://mixkit.co/free-stock-video/turquoise-blue-water-bay-from-above-5008/)，取 7–11 秒，24000/1001 fps。第二段：[Mixkit · Stunning sunset seen from the sea](https://mixkit.co/free-stock-video/stunning-sunset-seen-from-the-sea-4119/)，取 0–4 秒，30 fps。两段均为 1920×1080 无声实拍，作品页标注 [Mixkit Stock Video Free License](https://mixkit.co/license/#videoFree)。成品 MP4 与 GIF 不适用代码的 MIT 许可，不能作为素材库分发。
+- 剪法参考悦悦学剪辑的文字穿梭转场演示。程序生成镂空字形、亮边和阴影，穿过字母 L 进入海上落日。试片用本机 Impact 字体，未打包教程、原始镜头或字体文件。
+- 海浪声与气流拟音由 OpenAI Sound 分开生成，按穿入时机重新剪接和混音，无配乐。示例配置使用自备素材的声音，不附独立音轨。见[画面与声音规则](../skills/edit-video/references/timeline.md#t02-文字穿梭转场)。
+- MP4 SHA-256：`6d7ac32e9a15179103be03508169bdffcfd9553ed17b7be0d69f976d96ac1bed`。
+
 ## 基础拼接测试 · 从山到湖
 
 [4 秒有声 MP4](straight-cut.mp4) · [小窗动图](../docs/straight-cut.gif) · [可复现的剪点配置](straight-cut.json)

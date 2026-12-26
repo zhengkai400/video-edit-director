@@ -1,0 +1,9 @@
+{
+  "style": "portal",
+  "ratio": "16:9",
+  "title": "TRAVEL VLOG",
+  "shots": [
+    {"file": "../media/bay.mp4", "in": 7, "out": 11},
+    {"file": "../media/sunset.mp4", "in": 0, "out": 4}
+  ]
+}
