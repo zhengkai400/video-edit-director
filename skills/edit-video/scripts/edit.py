@@ -48,7 +48,7 @@ def save(path, data):
 def info(path):
     raw = subprocess.check_output([
         PROBE, "-v", "error", "-protocol_whitelist", "file", "-print_format", "json",
-        "-show_entries", "format=duration:stream=codec_type,width,height,duration,pix_fmt,nb_frames",
+        "-show_entries", "format=duration:stream=codec_type,width,height,duration,pix_fmt,nb_frames,color_range,color_space,color_transfer,color_primaries",
         str(path.resolve()),
     ])
     return json.loads(raw)
@@ -80,9 +80,19 @@ def seconds(value):
 
 def project(path):
     cfg = load(path)
-    fields(cfg, ["style", "ratio", "title", "font", "shots", "sfx"])
+    fields(cfg, ["style", "ratio", "title", "font", "shots", "sfx", "strength", "look"])
     if cfg.get("ratio") not in SIZES or cfg.get("style") not in STYLES:
         fail("可选 style：" + ", ".join(STYLES) + "；ratio：16:9 / 9:16。")
+    grade = TECHNIQUES[cfg["style"]].grade_module
+    if grade:
+        grader = import_module(grade)
+        if cfg.setdefault("look", grader.DEFAULT_LOOK) not in grader.LOOKS:
+            fail("可选 look：" + ", ".join(grader.LOOKS))
+        strength = cfg.setdefault("strength", grader.DEFAULT_STRENGTH)
+        if type(strength) not in (int, float) or not 0 <= strength <= 1:
+            fail("strength 须为 0 到 1 的数值。")
+    elif "strength" in cfg or "look" in cfg:
+        fail("只有调色剪法支持 strength 和 look。")
     if not isinstance(cfg.get("shots"), list) or not cfg["shots"]:
         fail("shots 不能为空。")
     if not isinstance(cfg.get("title", ""), str) or len(cfg.get("title", "")) > 80:
@@ -91,7 +101,10 @@ def project(path):
     sources = {}
     timing = []
     for shot in cfg["shots"]:
-        fields(shot, ["file", "in", "out", "mute"])
+        fields(shot, ["file", "in", "out", "mute", "crop_x"])
+        crop_x = shot.get("crop_x", 0.5)
+        if type(crop_x) not in (int, float) or not 0 <= crop_x <= 1:
+            fail("crop_x 须为 0 到 1 的数值。")
         src = local(base, shot.get("file"))
         if src not in sources:
             sources[src] = info(src)
@@ -99,6 +112,10 @@ def project(path):
         video = stream(meta, "video")
         if not video:
             fail(f"没有视频流：{src.name}")
+        if grade:
+            for tag in ("color_space", "color_transfer", "color_primaries"):
+                if video.get(tag) not in (None, "unknown", "bt709"):
+                    fail(f"{src.name} 的 {tag} 非 BT.709，请先转换为 SDR BT.709。")
         duration = seconds(float(video.get("duration") or meta.get("format", {}).get("duration", 0)))
         start = seconds(shot.get("in", 0))
         end = seconds(shot.get("out", duration))
@@ -108,7 +125,7 @@ def project(path):
         if type(shot.get("mute", False)) is not bool:
             fail("mute 只能是 true/false。")
         sound = bool(stream(meta, "audio")) and not shot.get("mute")
-        timing.append((src, start, frames, sound, video["width"], video["height"]))
+        timing.append((src, start, frames, sound, video["width"], video["height"], crop_x))
     total = sum(row[2] for row in timing)
     if total < WINDOW:
         fail("镜头合计不足四秒。请换长一点的素材，不做定格补时。")
@@ -131,11 +148,14 @@ def ff(args):
     subprocess.run(cmd, check=True)
 
 
-def compose(cfg, shots, length, overlay, target):
+def compose(cfg, shots, length, overlay, target, comparison=None):
+    grade = TECHNIQUES[cfg["style"]].grade_module
+    # Untagged SDR is assumed to be BT.709. Normalize range before splitting.
+    scale_options = ":out_range=tv:in_color_matrix=bt709:out_color_matrix=bt709" if grade else ""
     width, height = SIZES[cfg["ratio"]]
     inputs, filters, pins = [], [], []
     left = length
-    for i, (path, start, count, audio, _, _) in enumerate(shots):
+    for i, (path, start, count, audio, _, _, crop_x) in enumerate(shots):
         if not left:
             break
         count = min(count, left)
@@ -144,8 +164,9 @@ def compose(cfg, shots, length, overlay, target):
         inputs += ["-protocol_whitelist", "file", "-ss", str(start), "-t", f"{dt:.9f}", "-i", str(path)]
         filters.append(
             f"[{i}:v:0]setpts=PTS-STARTPTS,fps={FPS},"
-            f"scale={width}:{height}:force_original_aspect_ratio=increase:force_divisible_by=2:flags=lanczos,"
-            f"crop={width}:{height},setsar=1,format=yuv420p,trim=end_frame={count},setpts=N/({FPS}*TB)[v{i}]")
+            f"scale={width}:{height}:force_original_aspect_ratio=increase:force_divisible_by=2:flags=lanczos{scale_options},"
+            f"crop={width}:{height}:(iw-ow)*{crop_x}:(ih-oh)/2,setsar=1,format=yuv420p,"
+            f"trim=end_frame={count},setpts=N/({FPS}*TB)[v{i}]")
         audio_in = f"[{i}:a:0]aresample=48000" if audio else "anullsrc=r=48000:cl=stereo"
         filters.append(
             f"{audio_in},aformat=sample_fmts=fltp:channel_layouts=stereo,apad,"
@@ -154,9 +175,14 @@ def compose(cfg, shots, length, overlay, target):
     n = len(pins)
     filters.append("".join(pins) + f"concat=n={n}:v=1:a=1[cut][live]")
     v, a = "cut", "live"
+    if comparison:
+        filters.append("[cut]split[before][input_grade]")
+        v = "input_grade"
+    if grade:
+        v = import_module(grade).make_grade(filters, v, cfg["strength"], cfg["look"])
     if overlay is not None:
         inputs += ["-i", str(overlay)]
-        filters.append(f"[cut][{n}:v:0]overlay=eof_action=pass:repeatlast=0:format=yuv420[styled]")
+        filters.append(f"[{v}][{n}:v:0]overlay=eof_action=pass:repeatlast=0:format=yuv420[styled]")
         v = "styled"
         n += 1
     if cfg.get("sfx"):
@@ -164,10 +190,31 @@ def compose(cfg, shots, length, overlay, target):
         filters.append(f"[{n}:a:0]aresample=48000,asetpts=PTS-STARTPTS,volume=0.5[fx]")
         filters.append("[live][fx]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95:latency=1[mix]")
         a = "mix"
-    ff([*inputs, "-filter_complex", ";".join(filters), "-map", f"[{v}]", "-map", f"[{a}]",
-        "-map_metadata", "-1", "-map_chapters", "-1", "-c:v", "libx264", "-crf", "16",
-        "-preset", "fast", "-r", str(FPS), "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "48000",
-        "-b:a", "192k", "-movflags", "+faststart", str(target)])
+    outputs = []
+    if comparison:
+        # Both complete frames share a timestamp. Only the review copy gets labels.
+        from comparison import write_labels
+        labels = comparison.parent / "labels.png"
+        write_labels(labels, width, cfg.get("font"))
+        label_index = n + int(bool(cfg.get("sfx")))
+        inputs += ["-framerate", str(FPS), "-i", str(labels)]
+        filters += [f"[{v}]split[after][right]",
+                    "[before][right]hstack=inputs=2:shortest=1[pair]",
+                    f"[pair][{label_index}:v:0]overlay=0:0:eof_action=repeat:format=yuv420[side_by_side]",
+                    f"[{a}]asplit[master][review]"]
+        outputs.append(("side_by_side", "review", comparison))
+        v, a = "after", "master"
+    outputs.append((v, a, target))
+    args = [*inputs, "-filter_complex", ";".join(filters)]
+    for video, audio, dest in outputs:
+        args += ["-map", f"[{video}]", "-map", f"[{audio}]", "-map_metadata", "-1",
+                 "-map_chapters", "-1", "-c:v", "libx264", "-crf", "16", "-preset", "fast",
+                 "-r", str(FPS), "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "48000", "-b:a", "192k"]
+        if grade:
+            args += ["-colorspace", "bt709", "-color_primaries", "bt709",
+                     "-color_trc", "bt709", "-color_range", "tv"]
+        args += ["-movflags", "+faststart", str(dest)]
+    ff(args)
 
 
 def inspect(path, size, frames):
@@ -180,14 +227,18 @@ def inspect(path, size, frames):
     ff(["-i", str(path), "-map", "0:v", "-map", "0:a", "-f", "null", "-"])
 
 
-def verify_receipt(folder, digest, has_overlay):
+def verify_receipt(folder, digest, technique):
     receipt = folder / "review.json"
     if not receipt.is_file():
         fail("请先生成并查看预览。")
     previous = load(receipt)
     if previous["revision"] != digest:
         fail("方案、素材或渲染代码有变化，请另建目录重新预览。")
-    names = ["preview.mp4"] + (["overlay.mov"] if has_overlay else [])
+    names = ["preview.mp4"]
+    if technique.overlay_module:
+        names.append("overlay.mov")
+    if technique.grade_module:
+        names.append("comparison.mp4")
     for name in names:
         if sha(folder / name) != previous["outputs"][name]:
             fail(f"{name} 已变化，请重新预览。")
@@ -200,10 +251,11 @@ def render(args):
     path = args.project.resolve(strict=True)
     folder = args.work.resolve()
     cfg, shots, total, digest = project(path)
-    module = TECHNIQUES[cfg["style"]].overlay_module
+    technique = TECHNIQUES[cfg["style"]]
+    module = technique.overlay_module
     size = SIZES[cfg["ratio"]]
     if release:
-        verify_receipt(folder, digest, bool(module))
+        verify_receipt(folder, digest, technique)
     elif folder.exists() and any(folder.iterdir()):
         fail("预览目录不为空。请使用新的 --work 目录。")
     folder.mkdir(parents=True, exist_ok=True)
@@ -222,22 +274,35 @@ def render(args):
                 make_overlay = import_module(module).make_overlay
                 make_overlay(overlay, *size, FPS, cfg.get("title", "My Vlog"), cfg.get("font"), FF)
                 outputs.append("overlay.mov")
-        compose(cfg, shots, length, overlay, tmp / name)
+        comparison = tmp / "comparison.mp4" if technique.grade_module and not release else None
+        compose(cfg, shots, length, overlay, tmp / name, comparison)
+        if comparison:
+            comparison_size = (2 * size[0], size[1])
+            inspect(comparison, comparison_size, length)
+            outputs.append(comparison.name)
         inspect(tmp / name, size, length)
         report = {
             "revision": digest, "style": cfg["style"], "size": list(size), "fps": FPS,
             "frames": length, "duration": length / FPS, "planned_seconds": total / FPS,
-            "sources": [{"size": [w,h], "in": start, "frames": f, "keep_sound": keep}
-                        for _, start, f, keep, w, h in shots],
+            "sources": [{"size": [w,h], "in": start, "frames": f, "keep_sound": keep,
+                         "crop_x": crop_x} for _, start, f, keep, w, h, crop_x in shots],
             "outputs": {x: sha(tmp / x) for x in outputs},
             "status": "exported_after_confirmation" if release else "awaiting_user_review",
         }
+        if technique.grade_module:
+            report["strength"] = cfg["strength"]
+            report["look"] = cfg["look"]
+        if comparison:
+            report["comparison"] = {"layout": "side_by_side", "left": "original",
+                                    "right": "graded", "size": list(comparison_size)}
         save(tmp / note, report)
         for x in [*outputs, note]:
             if (folder / x).exists():
                 fail(f"拒绝覆盖 {x}")
             (tmp / x).rename(folder / x)
     print(folder / name, f"({length/FPS:.2f} s)")
+    if comparison:
+        print(folder / comparison.name, "（全程并排：左原片、右调色后）")
     if not release:
         print("请检查实际预览，修改后需重新预览；明确确认后才能导出全片。")
 

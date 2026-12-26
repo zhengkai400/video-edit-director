@@ -1,4 +1,4 @@
 interface:
   display_name: "Video Edit Director"
-  short_description: "剪辑本地视频，先出四秒预览，确认后导出成片或透明转场"
+  short_description: "本地视频直剪、涂鸦开场和正片叠底调色，先看四秒再导出"
   default_prompt: "请用 $edit-video 给我的旅行视频做一个手写涂鸦开场，先给我看四秒预览。"

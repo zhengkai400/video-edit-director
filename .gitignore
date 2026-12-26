@@ -29,3 +29,4 @@ __pycache__/
 *.py[cod]
 .DS_Store
 !examples/departure.mp4
+!examples/golden-wake.mp4

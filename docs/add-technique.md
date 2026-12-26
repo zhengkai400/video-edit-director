@@ -12,6 +12,10 @@
 
 `make_overlay(path, width, height, fps, title, font, ffmpeg)` 写出恰好 4 秒的带透明通道 ProRes 4444 MOV。输入是空闲输出路径、像素宽高、帧率、标题（空字符串表示关闭）、可选字体路径和 FFmpeg 程序。底片不传给这个函数，因而换视频无需重做轨迹。需要专属参数时，同步补充 JSON 校验和说明。其余部分复用取段、混音、合成、审批和校验。
 
+## 整条时间线调色接口
+
+参考 `scripts/multiply.py`，登记 `grade_module="模块名"`，提供默认强度 `DEFAULT_STRENGTH`、预设名元组 `LOOKS`、默认预设 `DEFAULT_LOOK` 和 `make_grade(filters, source, strength, look)`。向 FFmpeg 滤镜列表写入处理步骤，返回无方括号的输出标签；不能改变帧数或时间戳。当前的调色入口限定为 SDR BT.709。主流程负责产生同帧左右对比（左原片、右调色，宽度加倍，高度不变）、混音和校验。新接口至少用灰阶检验高光和暗部、强度为零时的行为、左右方向和时序。不要直接对 YUV 色度做正片叠底。
+
 ## 每个技巧的验收卡
 
 | 项 | 提交时要写清楚 |

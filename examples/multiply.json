@@ -1,0 +1,14 @@
+{
+  "style": "multiply",
+  "ratio": "9:16",
+  "look": "golden",
+  "strength": 0.95,
+  "shots": [
+    {
+      "file": "../media/boat-4k.mp4",
+      "in": 8,
+      "out": 12,
+      "crop_x": 0.39
+    }
+  ]
+}

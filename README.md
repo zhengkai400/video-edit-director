@@ -14,14 +14,23 @@
 
 [MP4 原始测试样片，4 秒，约 6.2 MB](examples/departure.mp4) · [镜头及声音来源](examples/CREDITS.md) · [D01 配置](examples/doodle.json)
 
+## G01 · 金色航迹｜正片叠底调色
+
+[![金色航迹同一帧，左为调色前，右为调色后](docs/golden-wake.jpg)](examples/golden-wake.mp4)
+
+**左边调色前，右边调色后。** 两边用同一帧、同一取景。原片里的湖面偏灰，右边用 `golden` 把倒影调成金橙色，让船尾的水纹和远山呈现冷蓝色。取自 4K 航拍，两侧各为 1080×1920。
+
+[4 秒左右对比](examples/golden-wake.mp4) · [G01 配置](examples/multiply.json) · [调色说明](skills/edit-video/references/timeline.md#g01-正片叠底) · [画面与拟音来源](examples/CREDITS.md)
+
 ## 已实现的剪法
 
 | 编号 | 适合什么素材 | 预览产物 |
 | --- | --- | --- |
 | **D01** `doodle` | 旅行、出发、户外：在原有前四秒加手写开场 | 有声轨 MP4 + 透明 ProRes 4444 MOV |
+| **G01** `multiply` | 自然叠底或金色冷暖调色，适合偏灰的外景 | 纯调色 MP4 + 左右对比 MP4 |
 | **C01** `clean` | 日常、口播、故事：按给定时间点取段、拼接，保留原声或逐段静音 | MP4 和剪辑记录 · [双镜头配置](examples/clean.json) |
 
-横屏 1920×1080、竖屏 1080×1920，居中裁切，30 fps。支持指定本地开场音效。当前不做自动找高光、主体跟踪或语音识别。示例动图是缩小的预览，不代表输出精度。
+横屏 1920×1080、竖屏 1080×1920，默认居中裁切，30 fps。支持指定本地开场音效。当前不做自动找高光、主体跟踪或语音识别。示例动图是缩小的预览，不代表输出精度。
 
 ## 直接试用
 
@@ -45,6 +54,15 @@ python3 skills/edit-video/scripts/edit.py preview examples/doodle.json --work wo
 - `preview.mp4`：检查字能否看清、画面是否裁到主体、声音是否接得上。
 - `overlay.mov`：单独使用时，把它叠在自己的视频轨上，正常混合，不需要抠黑。它不含背景和音效。
 - `review.json`：记录源片尺寸、取段、计划时长、版本和文件校验值。
+
+**给自己的视频调色：** 换用一段至少 4 秒的 SDR BT.709 视频。下面的命令从片头开始，用默认强度 0.75。默认使用 `natural`，保留旧版效果。需要样片的金色调时，在 JSON 顶层添加 `"look": "golden"` 和 `"strength": 0.95`。
+
+```bash
+python3 skills/edit-video/scripts/edit.py init look.json media/travel.mp4 --style multiply
+python3 skills/edit-video/scripts/edit.py preview look.json --work work-look
+```
+
+打开 `work-look/comparison.mp4` 看区别，再看 `work-look/preview.mp4` 检查整幅画面。已经偏暗的镜头先降低强度；导出时只保留调色画面，不带并排布局或角标。
 
 **剪多段素材：** 下面的例子创建项目，再按需要修改 JSON 中每段视频的 `in` 和 `out`（秒）。[完整字段](skills/edit-video/references/timeline.md)
 
@@ -72,6 +90,8 @@ python3 skills/edit-video/scripts/edit.py export trip.json --work work-v1 --appr
 > 用 $edit-video 剪这两条旅行视频。第一条取 2 到 7 秒，第二条取 0 到 3 秒。横屏，D01，片名改为 On the Road。保留现场声，先给我看四秒。
 
 > 用 $edit-video 做 C01 竖屏直剪。保留采访第一段的原声，第二段静音，先告诉我裁切会不会挡住人脸。
+
+> 用 $edit-video 给湖面视频试 G01 的 golden 金色调，强度 0.95，保留原声，先看同一帧的颜色变化和四秒对比。
 
 ## 一起加新技巧
 

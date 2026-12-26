@@ -1,6 +1,6 @@
 ---
 name: edit-video
-description: "剪辑用户提供的本地视频：按镜头取段、拼接、保留原声，或制作手写涂鸦开场和透明 MOV。Use for local video cuts, four-second previews and reusable handwritten Vlog reveals. Not for generating source footage or publishing it."
+description: "剪辑用户提供的本地视频：按镜头取段、拼接、保留原声，制作手写涂鸦开场和透明 MOV，或进行正片叠底调色与同帧对比。Use for local video cuts, four-second previews, reusable handwritten Vlog reveals and multiply color grading. Not for generating source footage or publishing it."
 ---
 
 # Video Edit Director
@@ -8,8 +8,8 @@ description: "剪辑用户提供的本地视频：按镜头取段、拼接、保
 在技能目录调用 `python3 scripts/edit.py`。项目文件、素材和渲染目录放在用户的工作区，**不要**写进已安装的技能。先执行 `doctor` 检查 FFmpeg、ffprobe 和 Python 依赖；`styles` 列出实际可用的剪法。只有在需要配置时再看 [时间线与模板](references/timeline.md)。
 
 1. 确认用户指的是哪几段本地素材、保留顺序及横竖比。若给了参考，先对照有效画幅、剪点和声音，不把教程字幕、界面、旁白当作成片内容。没有目标素材就问，不把示范片冒充用户的素材。
-2. 对实际素材查看首尾和候选剪点，分清环境声、对白和静音。用户指定时间或顺序时优先照办；否则给出简单的镜头表，标明文件、入点、出点、声音处理。不要臆测精彩片段。直剪使用 clean；指定涂鸦时用 doodle。未实现的效果不要说已套用。
+2. 对实际素材查看首尾和候选剪点，分清环境声、对白和静音。用户指定时间或顺序时优先照办；否则给出简单的镜头表，标明文件、入点、出点、声音处理。不要臆测精彩片段。直剪使用 clean；指定涂鸦时用 doodle；需要正片叠底调色时用 multiply，仅适用于 SDR BT.709。默认 natural；明确想要暖金倒影和冷色阴影时可选 golden。左右两侧构图要一致，不为夸大效果把左侧做灰。未实现的效果不要说已套用。
 3. 以绝对路径调用 `init <项目.json> <视频...> --style doodle --ratio 16:9`，或直接写一个新 JSON。使用 `preview <项目.json> --work <新目录>`。仅渲染开头四秒。原视频只读；不擅自上传、下载素材、换声、加音乐或覆盖已确认版本。
 4. 先静音查看实际 MP4 的裁切、剪点和转场，再以正常速度带声检查节奏；放大检查笔触、标题是否完整、画面四角有没有黑边。短片有跨镜头动作时检查接触和连续性，不能用定格或拉伸补表演。保留已确认的其它部分。技术报告不代表观感通过，不能完成的检查要说清楚。
-5. 提供预览链接、镜头时间表和可选的透明层，**停下来等明确确认**。用户只要四秒开场或透明层时到此结束。不要替用户确认。修改后另建目录重新预览。
+5. G01 同时查看 comparison.mp4（全程左原片、右调色后，两边各一幅完整画面）和 preview.mp4，检查肤色、暗部纹理和高光。提供预览链接、镜头时间表和可选的透明层或对比片，**停下来等明确确认**。用户只要四秒开场或透明层时到此结束。不要替用户确认。修改后另建目录重新预览。
 6. 仅在用户明确确认该版并要求全片后，对同一项目与目录调用 `export <项目.json> --work <目录> --approved`。核对成片所有剪点、片尾、音画时长和音量，交付实际路径。要求改一处时不重写无关镜头。

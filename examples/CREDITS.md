@@ -1,4 +1,6 @@
-# 《出发》样片与素材来源 / Sample credits
+# 样片与素材来源 / Sample credits
+
+## D01 · 出发
 
 [4 秒有声 MP4](departure.mp4) 与 [README 无声 GIF](../docs/departure.gif) 是完成剪辑的演示作品，**不在代码 MIT 许可范围内**。请勿将演示文件或其中的第三方镜头当作 MIT 素材库分发。需要原素材时，请访问下列作品页并适用其各自许可。
 
@@ -15,3 +17,12 @@
 - 原始演示 MP4 SHA-256：`9367ee0aa20db8711611130a4f12ce5ab1d2f11427ec45a2addb00806ee706e6`。
 
 The finished MP4 and GIF are demonstration media, not MIT-licensed stock footage. See the source pages above for the applicable terms.
+
+## G01 · 金色航迹
+
+[左右对比 MP4](golden-wake.mp4) 与 [同帧预览图](../docs/golden-wake.jpg) 用于演示剪辑，**不适用代码的 MIT 许可**。原始镜头和独立拟音未打包，不能将演示文件作为素材库重新分发。
+
+- 镜头：[Mixkit · Small boat in a great heavenly place](https://mixkit.co/free-stock-video/small-boat-in-a-great-heavenly-place-4997/)，作品页标注 [Mixkit Stock Video Free License](https://mixkit.co/license/#videoFree)。取实测 3840×2160、24000/1001 fps、无音轨版本的 8–12 秒。自行准备 `media/boat-4k.mp4` 后可用 [示例配置](multiply.json) 复现画面，脚本不会联网下载。
+- 参考悦悦学剪辑演示的同帧正片叠底思路，未使用教程录屏和音轨。这里另设计 `golden` 冷暖分色曲线，强度 0.95。两路同一竖幅取景（`crop_x: 0.39`），左未调色，右为金色调。并排 2160×1920，30 fps，4 秒。预览图取自 2 秒处。系统黑体 STHeiti Medium 仅用于角标，字体文件不随包分发。
+- 声音：OpenAI Sound 生成的湖面和远处船声拟音，做低频清理、增益和淡入淡出。没有配乐，非现场收音。示例配置默认保留自备素材的原声。
+- MP4 SHA-256：`172f17e5cd9019bd5de2cdece3e021955996defbfd924c6cb67b4e497e7cf936`。
