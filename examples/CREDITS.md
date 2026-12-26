@@ -36,6 +36,16 @@ The finished MP4 and GIF are demonstration media, not MIT-licensed stock footage
 - 如需复现，请自行从作品页取得对应版本并放到 `media/kettle.mp4`。换视频请重新选框。仓库不含源片、个人教程视频或嵌入原帧的选框页面。
 - MP4 SHA-256：`dca2a616a2076a15a68940890abfe6c4f3f9baab87f7aa58ba57909289b2fb19`。
 
+## T01 · WILD TIDE
+
+[4 秒有声 MP4](shatter.mp4) · [小窗动图](../docs/shatter.gif) · [示例配置](shatter.json)
+
+- 镜头：[Mixkit · Turquoise ocean background with foaming waves](https://mixkit.co/free-stock-video/turquoise-ocean-background-with-foaming-waves-2091/)，作品页标注 [Mixkit Stock Video Free License](https://mixkit.co/license/#videoFree)。取 1920×1080、24000/1001 fps 版本的 3–7 秒。成品为 1920×1080、30 fps。演示 MP4 和 GIF 不属于代码的 MIT 许可，不能作为素材库分发。
+- 剪法参考悦悦学剪辑的画面破碎演示。程序生成碎片和镂空字形，文字中播放同一时刻的海浪画面。片名使用本机 Arial Black，未打包字体、用户教程或原始镜头。
+- 原镜头无声。海浪环境声与碎裂声由 OpenAI Sound 分别生成，调整时序、声像和动态后混合，没有配乐。独立音轨不随仓库分发。
+- 复现画面请自行取得对应素材并放在 `media/surf.mp4`。示例配置默认保留素材原声；可通过 `sfx` 指定自己的音效。换机字体可能不同，见[文字与图层说明](../skills/edit-video/references/timeline.md#t01-画面破碎)。
+- MP4 SHA-256：`e9dc9a6b831a880e5e733c1cd997dfb56e48dd04fba3a927a09bc9cdaf372b1c`。
+
 ## 基础拼接测试 · 从山到湖
 
 [4 秒有声 MP4](straight-cut.mp4) · [小窗动图](../docs/straight-cut.gif) · [可复现的剪点配置](straight-cut.json)

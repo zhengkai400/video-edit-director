@@ -1,0 +1,8 @@
+{
+  "style": "shatter",
+  "ratio": "16:9",
+  "title": "WILD TIDE",
+  "shots": [
+    {"file": "../media/surf.mp4", "in": 3, "out": 7}
+  ]
+}

@@ -8,7 +8,7 @@
 
 ## 样片预览
 
-点击动图查看 4 秒 MP4，点击「配置」查看参数。《出发》和《金色航迹》有声，《水壶盖跟踪》为静音实拍。[素材与声音来源](examples/CREDITS.md)
+点击动图查看 4 秒 MP4，点击「配置」查看参数。《水壶盖跟踪》为静音实拍，其余样片有声。[素材与声音来源](examples/CREDITS.md)
 
 <table>
 <tr>
@@ -28,6 +28,13 @@
 <a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/mosaic.mp4">水壶盖跟踪</a> · <a href="examples/mosaic.json">配置</a>
 </td>
 </tr>
+<tr>
+<td width="240" align="center" valign="top">
+<strong>T01 · 画面破碎</strong><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/shatter.mp4"><img src="docs/shatter.gif" width="240" height="180" alt="海浪画面从左向右碎开，浪花继续在 WILD TIDE 字形中流动"></a><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/shatter.mp4">WILD TIDE</a> · <a href="examples/shatter.json">配置</a>
+</td>
+</tr>
 </table>
 
 ## 剪辑技巧
@@ -37,6 +44,7 @@
 | **D01** `doodle` | 手写「出发」，笔画露出镜头，再铺满画面、升起片名 | 有声轨 MP4 + 透明 ProRes 4444 MOV |
 | **G01** `multiply` | 自然叠底或金色冷暖调色，适合偏灰的外景。左为原片，右为调色后 | 纯调色 MP4 + 左右对比 MP4 · [调色说明](skills/edit-video/references/timeline.md#g01-正片叠底) |
 | **M01** `mosaic` | 在画面上框选物体或局部，跟随位置和大小打码；目标不限类别 | MP4 + 每帧遮罩坐标 CSV · [框选与纠偏](skills/edit-video/references/timeline.md#m01-移动马赛克) |
+| **T01** `shatter` | 画面由左向右碎开，最后让视频在黑底片名字形中继续播放 | MP4 + 透明 MOV · [示例配置](examples/shatter.json) · [画面破碎](skills/edit-video/references/timeline.md#t01-画面破碎) |
 
 横屏 1920×1080、竖屏 1080×1920，默认居中裁切，30 fps。支持指定本地开场音效。M01 跟随用户框选的区域，不自动识别物体类别、不自动找高光或识别语音。小窗为裁切预览。完整画幅及声音请看 MP4。
 
@@ -62,6 +70,14 @@ python3 skills/edit-video/scripts/edit.py preview examples/doodle.json --work wo
 - `preview.mp4`：检查字能否看清、画面是否裁到主体、声音是否接得上。
 - `overlay.mov`：单独使用时，把它叠在自己的视频轨上，正常混合，不需要抠黑。它不含背景和音效。
 - `review.json`：记录源片尺寸、取段、计划时长、版本和文件校验值。
+
+**制作破碎片名：** 把一段至少七秒的横屏视频放在 `media/surf.mp4`。编辑 [示例配置](examples/shatter.json) 中的 `title`、`in`、`out`，再运行：
+
+```bash
+python3 skills/edit-video/scripts/edit.py preview examples/shatter.json --work work-shatter
+```
+
+预览目录中的 `overlay.mov` 只有黑色遮罩和透明通道，可叠到其他镜头上。用亮度较高、细节仍在移动的画面填字，避免字形落在暗处。
 
 **给自己的视频调色：** 换用一段至少 4 秒的 SDR BT.709 视频。下面的命令从片头开始，用默认强度 0.75。默认使用 `natural`，保留旧版效果。需要样片的金色调时，在 JSON 顶层添加 `"look": "golden"` 和 `"strength": 0.95`。
 

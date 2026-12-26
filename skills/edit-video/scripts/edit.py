@@ -230,7 +230,9 @@ def compose(cfg, shots, length, overlay, target, comparison=None):
         v = import_module(grade).make_grade(filters, v, cfg["strength"], cfg["look"])
     if overlay is not None:
         inputs += ["-i", str(overlay)]
-        filters.append(f"[{v}][{n}:v:0]overlay=eof_action=pass:repeatlast=0:format=yuv420[styled]")
+        # A reveal disappears after four seconds; a closing matte keeps the title open.
+        eof = "repeat:repeatlast=1" if TECHNIQUES[cfg["style"]].hold_overlay else "pass:repeatlast=0"
+        filters.append(f"[{v}][{n}:v:0]overlay=eof_action={eof}:format=yuv420[styled]")
         v = "styled"
         n += 1
     if cfg.get("sfx"):

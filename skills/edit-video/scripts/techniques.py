@@ -10,6 +10,7 @@ class Technique:
     overlay_module: Optional[str] = None
     grade_module: Optional[str] = None
     tracking_module: Optional[str] = None
+    hold_overlay: bool = False
 
 
 TECHNIQUES = {
@@ -17,4 +18,6 @@ TECHNIQUES = {
     "doodle": Technique("D01", "出发 · 手写涂鸦开场", "doodle"),
     "multiply": Technique("G01", "正片叠底调色 · 保留高光，加深暗部", grade_module="multiply"),
     "mosaic": Technique("M01", "移动马赛克 · 框选物体或局部，逐帧跟随", tracking_module="mosaic"),
+    "shatter": Technique("T01", "画面破碎 · 从左向右碎开，留下动态画面字",
+                         overlay_module="shatter", hold_overlay=True),
 }
