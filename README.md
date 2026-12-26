@@ -4,9 +4,9 @@
 
 # Video Edit Director · 剪辑导演
 
-先看 **4 秒试剪**（D04 为 5 秒），满意后再导出全片。用 Codex 技能或命令行剪辑本地视频，渲染无需 API 密钥。
+先看 **4 秒试剪**（D04 取开头 5 秒，E01 取片尾 4 秒），满意后再导出全片。用 Codex 技能或命令行剪辑本地视频，渲染无需 API 密钥。
 
-Preview the first **four seconds** (five for D04) before exporting your edit. Runs locally in Codex or from the command line. [Read the English guide →](README.en.md)
+Preview the first **four seconds** (the first five for D04 or the last four for E01) before exporting your edit. Runs locally in Codex or from the command line. [Read the English guide →](README.en.md)
 
 **[样片预览](#样片预览) · [直接试用](#直接试用) · [安装技能](#安装技能) · [添加新剪法](docs/add-technique.md)**
 
@@ -72,6 +72,11 @@ Preview the first **four seconds** (five for D04) before exporting your edit. Ru
 <a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/freeze.mp4"><img src="docs/freeze.gif" width="240" height="180" alt="花艺师从玫瑰前抬眼，人物定格描白边，蓝色笔刷带出姓名和介绍。"></a><br>
 <a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/freeze.mp4">夏棠</a> · <a href="examples/freeze.json">配置</a>
 </td>
+<td width="240" align="center" valign="top">
+<strong>E01 · 电影感闭幕</strong><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/curtain.mp4"><img src="docs/curtain.gif" width="240" height="180" alt="上下黑幕合拢，海浪仍在「后会有期」和英文副标题的笔画里流动。"></a><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/curtain.mp4">后会有期</a> · <a href="examples/curtain.json">配置</a>
+</td>
 </tr>
 </table>
 
@@ -89,6 +94,7 @@ Preview the first **four seconds** (five for D04) before exporting your edit. Ru
 | **D04** `flash` | 封面从中间打开，照片快切后进入立体相册，正面卡片放大接实拍 | 5 秒 MP4 + MOV · [配置](examples/flash.json) · [开屏参数](skills/edit-video/references/timeline.md#d04-开屏快闪) |
 | **V01** `popout` | 人物或物体越过画框，遮住身后的片名 | MP4 + 透明 MOV · [配置](examples/popout.json) · [遮罩与出框](skills/edit-video/references/timeline.md#v01-裸眼-3d-出框) |
 | **V02** `freeze` | 人物定格描边，笔刷带出姓名和介绍，再接回实拍 | MP4 + MOV · [配置](examples/freeze.json) · [定格与遮罩](skills/edit-video/references/timeline.md#v02-人物定格出场) |
+| **E01** `curtain` | 上下黑幕合拢，收在仍有画面流动的镂空片名上 | MP4 + 透明 MOV · [配置](examples/curtain.json) · [片尾时间](skills/edit-video/references/timeline.md#e01-电影感闭幕) |
 
 横屏 1920×1080、竖屏 1080×1920，默认居中裁切，30 fps。支持指定本地开场音效。M01 跟随用户框选的区域，不自动识别物体类别、不自动找高光或识别语音。小窗为裁切预览。完整画幅及声音请看 MP4。
 
@@ -164,6 +170,12 @@ python3 skills/edit-video/scripts/edit.py preview examples/popout.json --work wo
 
 ```bash
 python3 skills/edit-video/scripts/edit.py preview examples/freeze.json --work work-freeze
+```
+
+**电影感闭幕：** 末镜头至少四秒。[示例配置](examples/curtain.json)读取 `examples/media/shore.mp4` 的 0–4 秒。换成自己的视频时，将出点设在希望结束的位置。E01 **只预览时间线最后四秒**，全片导出时黑幕和可选音效也只落在末尾。[调整片名、副标题和合幕时间](skills/edit-video/references/timeline.md#e01-电影感闭幕)。
+
+```bash
+python3 skills/edit-video/scripts/edit.py preview examples/curtain.json --work work-curtain
 ```
 
 **给自己的视频调色：** 换用一段至少 4 秒的 SDR BT.709 视频。下面的命令从片头开始，用默认强度 0.75。默认使用 `natural`，保留旧版效果。需要样片的金色调时，在 JSON 顶层添加 `"look": "golden"` 和 `"strength": 0.95`。

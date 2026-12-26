@@ -132,3 +132,12 @@ The finished MP4 and GIF are demonstration media, not MIT-licensed stock footage
 - 姓名、职业和喜好均为虚构角色设定，不是演员个人资料。Apple Vision 本地初抠后修整了发丝、衣领和玫瑰交界，蓝色笔刷和小花由代码绘制。未附原片、遮罩或字体文件。
 - 剪法参考用户提供的小红书「人物出场」教程，未使用其中的画面、贴纸、人声或音乐。轻快配乐、相机快门、纸张、笔刷和键帽声由 OpenAI Sound 原创生成并重新剪接。配置不附独立音轨。
 - MP4 SHA-256: `e1f6c56c3c854d50d7b8efe7fdd9ee3deff18e3aed6b6b9afb922f4da8eb54b0`
+
+## E01 · 后会有期
+
+[4 秒有声 MP4](curtain.mp4) · [动图](../docs/curtain.gif) · [配置](curtain.json)
+
+- 画面：[Mixkit · Waves coming to the beach](https://mixkit.co/free-stock-video/waves-coming-to-the-beach-5016/)，作品页标注 [Mixkit Stock Video Free License](https://mixkit.co/license/#videoFree)。原片 1920×1080、30000/1001 fps、无声，取 0–4 秒，导出 30 fps。样片和 GIF 不适用代码 MIT 许可，不作为素材库分发。
+- 中文为原创毛笔字标[「后会有期」](../skills/edit-video/assets/zaijian.svg)，英文副标题使用本地斜体。两行字共用同一个实拍镜头，笔画内的海水随原片继续流动。不附完整原片或字体文件。
+- 参考用户提供的小红书「电影感闭幕结尾」教程的剪法，未使用教程画面、字图、对白或音乐。钢琴、弦乐和风声由 OpenAI Sound 原创生成，按合幕点混音。示例配置不附独立音轨。
+- MP4 SHA-256: `e0fdc53782b9443c2494f196c423372f5a7b850405cbfa93055eb7302ccc1673`

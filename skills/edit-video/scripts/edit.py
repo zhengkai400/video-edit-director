@@ -1,4 +1,4 @@
-"""本地剪辑：先预览四秒（D04 开屏快闪五秒），确认后再导出全片。"""
+"""本地剪辑：先预览四秒（D04 五秒，E01 末四秒），确认后再导出全片。"""
 import argparse
 from fractions import Fraction
 import hashlib
@@ -21,6 +21,7 @@ FPS = 30
 WINDOW = 4 * FPS
 SIZES = {"16:9": (1920, 1080), "9:16": (1080, 1920)}
 STYLES = tuple(TECHNIQUES)
+CURTAIN_TITLE = "后会有期"
 
 
 def fail(message):
@@ -152,7 +153,7 @@ def freeze_inputs(cfg, base, sources, count):
 def project(path, picking=False):
     cfg = load(path)
     fields(cfg, ["style", "ratio", "title", "font", "shots", "sfx", "strength", "look",
-                 "paper", "flash", "popout", "freeze"])
+                 "paper", "flash", "popout", "freeze", "curtain"])
     if cfg.get("ratio") not in SIZES or cfg.get("style") not in STYLES:
         fail("可选 style：" + ", ".join(STYLES) + "；ratio：16:9 / 9:16。")
     grade = TECHNIQUES[cfg["style"]].grade_module
@@ -168,6 +169,8 @@ def project(path, picking=False):
         fail("只有裸眼 3D 出框支持 popout 配置。")
     if "freeze" in cfg and cfg["style"] != "freeze":
         fail("只有人物定格出场支持 freeze 配置。")
+    if "curtain" in cfg and cfg["style"] != "curtain":
+        fail("只有电影感闭幕支持 curtain 配置。")
     if picking and not tracker and cfg["style"] != "paper":
         fail("pick 仅用于移动马赛克和撕纸开场。")
     if grade:
@@ -231,6 +234,13 @@ def project(path, picking=False):
     if cfg["style"] == "freeze":
         freeze_inputs(cfg, base, sources, timing[0][2])
         total += WINDOW - cfg["freeze_at"]
+    if cfg["style"] == "curtain":
+        from curtain import validate
+        if timing[-1][2] < WINDOW:
+            fail("电影感闭幕的最后一个镜头至少需要四秒。")
+        if not cfg.setdefault("title", CURTAIN_TITLE).strip():
+            fail("电影感闭幕需要非空片名 title。")
+        cfg["curtain"] = validate(cfg.get("curtain", {}))
     total += intro_frames(cfg)
     window = TECHNIQUES[cfg["style"]].preview_seconds
     if total < window * FPS:
@@ -345,6 +355,28 @@ def insert_card(filters, at, count):
     return "[cardv][carda]"
 
 
+def curtain_tail(filters, pins, frames, preview):
+    """Isolate the exact same 120 frames and PCM samples for preview and export."""
+    index = len(pins) - 1
+    pins.pop()
+    v, a = f"[v{index}]", f"[a{index}]"
+    start = frames - WINDOW
+    sample = start * (48000 // FPS)
+    if start and not preview:
+        # Keep the prefix outside the overlay and sound-effect limiter.
+        filters.extend([
+            f"{v}split[headv][tailv]", f"{a}asplit[heada][taila]",
+            f"[headv]trim=end_frame={start}[prefixv]",
+            f"[heada]atrim=end_sample={sample}[prefixa]",
+        ])
+        pins.append("[prefixv][prefixa]")
+        v, a = "[tailv]", "[taila]"
+    filters.extend([
+        f"{v}trim=start_frame={start},setpts=PTS-STARTPTS[cut]",
+        f"{a}atrim=start_sample={sample},asetpts=N/SR/TB[live]",
+    ])
+
+
 def compose(cfg, shots, length, overlay, target, comparison=None):
     grade = TECHNIQUES[cfg["style"]].grade_module
     # Untagged SDR is assumed to be BT.709. Normalize range before splitting.
@@ -358,6 +390,12 @@ def compose(cfg, shots, length, overlay, target, comparison=None):
     lead = intro_frames(cfg)
     at = cfg.get("freeze_at")
     left = length - lead - (WINDOW - at if at else 0)
+    ending = cfg["style"] == "curtain"
+    if ending and length == WINDOW:
+        # Don't seek again at a fractional source time: FPS and resampling
+        # must start at the same in-point as in a full export.
+        shots = shots[-1:]
+        left = shots[0][2]
     for i, (path, start, count, audio, _, _, crop_x) in enumerate(shots):
         if not left:
             break
@@ -384,7 +422,9 @@ def compose(cfg, shots, length, overlay, target, comparison=None):
             pins.append(f"[a{i}]" if tracker else f"[v{i}][a{i}]")
     n = len(pins)
     images = None
-    if pair:
+    if ending:
+        curtain_tail(filters, pins, shots[-1][2], length == WINDOW)
+    elif pair:
         # A's picture is already in the alpha overlay. The two clips start
         # together, and the soundtrack crosses over as the aperture opens.
         filters += ["[v1]null[cut]", "[a0]afade=t=out:st=2.4:d=1.16[leaving]",
@@ -415,10 +455,15 @@ def compose(cfg, shots, length, overlay, target, comparison=None):
     if cfg.get("sfx"):
         seconds_fx = TECHNIQUES[cfg["style"]].preview_seconds
         inputs += ["-protocol_whitelist", "file", "-t", str(seconds_fx), "-i", cfg["sfx"]]
-        gain = 1.0 if cfg["style"] in ("flash", "freeze") else 0.5
+        gain = 1.0 if cfg["style"] in ("flash", "freeze", "curtain") else 0.5
         filters.append(f"[{n}:a:0]aresample=48000,asetpts=PTS-STARTPTS,volume={gain}[fx]")
-        filters.append("[live][fx]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95:latency=1[mix]")
+        level = ":level=0" if ending else ""
+        filters.append(f"[live][fx]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95:latency=1{level}[mix]")
         a = "mix"
+    if ending and pins:
+        pins.append(f"[{v}][{a}]")
+        filters.append("".join(pins) + f"concat=n={len(pins)}:v=1:a=1[fullv][fulla]")
+        v, a = "fullv", "fulla"
     outputs = []
     if comparison:
         # Both complete frames share a timestamp. Only the review copy gets labels.
@@ -509,7 +554,7 @@ def render(args):
                 if cfg["style"] == "freeze":
                     src, start, _, _, _, _, crop = shots[0]
                     extra["first_frame"] = _frame(src, start, crop, size, cfg["freeze_at"] - 1)
-                if intro_frames(cfg) or cfg["style"] in ("popout", "freeze"):
+                if intro_frames(cfg) or cfg["style"] in ("popout", "freeze", "curtain"):
                     extra["options"] = cfg[cfg["style"]]
                 if technique.overlap_pair:
                     src, start, count, _, _, _, crop = shots[0]
@@ -544,6 +589,9 @@ def render(args):
         if cfg["style"] == "freeze":
             report["freeze"] = {"source_index": cfg["freeze_at"] - 1,
                                 "inserted_frames": WINDOW - cfg["freeze_at"]}
+        if cfg["style"] == "curtain":
+            report["curtain"] = {"start_frame": total - WINDOW, "frames": WINDOW,
+                                 "start_seconds": (total - WINDOW) / FPS}
         if technique.overlap_pair:
             report["overlap_seconds"] = WINDOW/FPS
             report["audio_crossfade"] = [2.4, 3.56]
@@ -585,7 +633,9 @@ def init(args):
     if args.style == "freeze" and not (args.title or "").strip():
         fail("人物定格出场请指定 --title 角色名。")
     if args.title is None:
-        args.title = "My Vlog"
+        args.title = CURTAIN_TITLE if args.style == "curtain" else "My Vlog"
+    if args.style == "curtain" and not args.title.strip():
+        fail("电影感闭幕的片名不能为空。")
     root = args.project.resolve().parent
     root.mkdir(parents=True, exist_ok=True)
     shots = []
@@ -601,6 +651,8 @@ def init(args):
             fail("文字穿梭需要两段视频和非空片名。")
         shots[0]["out"] = WINDOW / FPS
     cfg = {"ratio": args.ratio, "style": args.style, "title": args.title, "shots": shots}
+    if args.style == "curtain":
+        cfg["curtain"] = {"subtitle": "Until we meet again" if args.title == CURTAIN_TITLE else ""}
     if args.style == "flash":
         if not args.cover or not args.photos:
             fail("开屏快闪请指定 --cover 封面.jpg --photos 01.jpg 02.jpg …")
@@ -639,7 +691,7 @@ def main():
     start.add_argument("files", nargs="+", type=Path)
     start.add_argument("--style", choices=STYLES, default="doodle")
     start.add_argument("--ratio", choices=list(SIZES), default="16:9")
-    start.add_argument("--title", help="V02 必填角色名，其他剪法默认 My Vlog")
+    start.add_argument("--title", help="V02 必填角色名，E01 默认后会有期，其他剪法默认 My Vlog")
     start.add_argument("--cover", help="D04 开屏封面图片")
     start.add_argument("--matte", help="黑底白前景：V01 同步的 4 秒遮罩视频；V02 定格帧遮罩 PNG")
     start.add_argument("--photos", nargs="+", help="D04 快闪照片，按播放顺序指定")
@@ -658,7 +710,7 @@ def main():
     select.add_argument("--frame", type=int, default=0)
     select.add_argument("--output", type=Path, required=True)
     for name in ("preview", "export"):
-        help_text = "预览四秒（D04 五秒）" if name == "preview" else "确认预览后导出完整时间轴"
+        help_text = "预览四秒（D04 五秒，E01 末四秒）" if name == "preview" else "确认预览后导出完整时间轴"
         stage = sub.add_parser(name, help=help_text, description=help_text)
         stage.add_argument("project", type=Path)
         stage.add_argument("--work", type=Path, required=True)

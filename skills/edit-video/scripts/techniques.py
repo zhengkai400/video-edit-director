@@ -33,4 +33,5 @@ TECHNIQUES = {
                        overlay_module="flash", needs_first_frame=True, preview_seconds=5),
     "popout": Technique("V01", "裸眼 3D 出框 · 让前景越过上下画框", overlay_module="popout"),
     "freeze": Technique("V02", "人物定格出场 · 暂停实拍，描边人物与资料卡入场", overlay_module="freeze"),
+    "curtain": Technique("E01", "电影感闭幕 · 最后四秒收幕，片名透出动态画面", overlay_module="curtain"),
 }

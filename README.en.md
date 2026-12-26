@@ -4,7 +4,7 @@
 
 # Video Edit Director
 
-Cut your own footage, preview the **first four seconds** (five for D04), then decide whether to export the full video. Use it as a Codex skill or run the Python commands directly. Rendering stays on your machine and needs no API key.
+Cut your own footage, preview the **first four seconds** (the first five for D04 or the last four for E01), then decide whether to export the full video. Use it as a Codex skill or run the Python commands directly. Rendering stays on your machine and needs no API key.
 
 **[Sample gallery](#sample-gallery) · [Quick start](#quick-start) · [Install the skill](#install-the-skill) · [Add a technique](docs/add-technique.en.md)**
 
@@ -70,6 +70,11 @@ Click a preview or title to watch the MP4. **D04 contains rapid photo cuts.** **
 <a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/freeze.mp4"><img src="docs/freeze.gif" width="240" height="180" alt="A florist looks up. Her outlined portrait freezes beside a painted name card."></a><br>
 <a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/freeze.mp4">Xia Tang</a> · <a href="examples/freeze.json">Config</a>
 </td>
+<td width="240" align="center" valign="top">
+<strong>E01 · Cinematic curtain</strong><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/curtain.mp4"><img src="docs/curtain.gif" width="240" height="180" alt="Black panels meet in the middle. The surf keeps moving inside the farewell lettering."></a><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/curtain.mp4">Until We Meet Again</a> · <a href="examples/curtain.json">Config</a>
+</td>
 </tr>
 </table>
 
@@ -87,6 +92,7 @@ Click a preview or title to watch the MP4. **D04 contains rapid photo cuts.** **
 | **D04** `flash` | Split a poster, flip through photos and fly through a rotating card into live video. | 5 s MP4 + MOV · [Config](examples/flash.json) · [Timing](skills/edit-video/references/timeline.en.md#d04-flash-reveal) |
 | **V01** `popout` | A moving foreground crosses the letterbox bars and hides the title behind it. | MP4 + MOV · [Config](examples/popout.json) · [Matte and framing](skills/edit-video/references/timeline.en.md#v01-pop-out-effect) |
 | **V02** `freeze` | Pause a live shot for an outlined cast card, then resume from the next frame. | MP4 + MOV · [Config](examples/freeze.json) · [Still matte and timing](skills/edit-video/references/timeline.en.md#v02-freeze-frame-profile) |
+| **E01** `curtain` | Close from top and bottom, leaving live footage inside the lettering. | MP4 + alpha MOV · [Config](examples/curtain.json) · [End timing](skills/edit-video/references/timeline.en.md#e01-cinematic-curtain) |
 
 Output is 1920×1080 landscape or 1080×1920 portrait at 30 fps, with a centered crop by default. You can add a local sound effect. The small GIFs are cropped and silent. Open the MP4 for the full frame and audio. The editor does not automatically identify objects, find highlights or transcribe speech.
 
@@ -180,6 +186,14 @@ The [example](examples/freeze.json) freezes the last frame of a two-second shot,
 
 ```bash
 python3 skills/edit-video/scripts/edit.py preview examples/freeze.json --work work-freeze
+```
+
+### Cinematic curtain
+
+Use a final shot of at least four seconds. The [example](examples/curtain.json) reads `examples/media/shore.mp4` from 0 to 4 s. Set the out point to the end of your chosen shot. E01 previews **only the final four seconds**, not the opening. The curtain and optional audio cue end with your film. [Adjust the title, subtitle and timing](skills/edit-video/references/timeline.en.md#e01-cinematic-curtain).
+
+```bash
+python3 skills/edit-video/scripts/edit.py preview examples/curtain.json --work work-curtain
 ```
 
 ### Color grading

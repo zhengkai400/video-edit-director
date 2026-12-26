@@ -1,6 +1,6 @@
 ---
 name: edit-video
-description: "剪辑用户提供的本地视频：按镜头取段、拼接、保留原声，制作手写涂鸦、水雾擦除、撕纸拼贴、开屏快闪与立体相册开场、裸眼 3D 出框、人物定格出场和透明 MOV，进行正片叠底调色与同帧对比，制作画面破碎、动态镂空片名与双镜头文字穿梭转场，或为框选的移动目标跟踪打码。Use for local video editing with four-second previews (five for D04), doodle, fog and torn paper reveals, split-screen photo flashes and 3D carousels, subject pop-outs with tracked mattes, freeze-frame profiles, multiply grading, tracked pixelation, shatter titles and text fly-through transitions. Not for generating source footage or publishing it."
+description: "剪辑用户提供的本地视频：按镜头取段、拼接、保留原声，制作手写涂鸦、水雾擦除、撕纸拼贴、开屏快闪与立体相册开场、裸眼 3D 出框、人物定格出场、电影感闭幕和透明 MOV，进行正片叠底调色与同帧对比，制作画面破碎、动态镂空片名与双镜头文字穿梭转场，或为框选的移动目标跟踪打码。Use for local video editing with four-second previews (five for D04), doodle, fog and torn paper reveals, split-screen photo flashes and 3D carousels, subject pop-outs with tracked mattes, freeze-frame profiles, cinematic closing curtains, multiply grading, tracked pixelation, shatter titles and text fly-through transitions. Not for generating source footage or publishing it."
 ---
 
 # Video Edit Director
@@ -20,7 +20,8 @@ description: "剪辑用户提供的本地视频：按镜头取段、拼接、保
    - V01 [裸眼 3D 出框](references/timeline.md#v01-裸眼-3d-出框)用 `popout`。先选至少四秒、主体确实会越过画框的连续实拍。按入点、比例和裁切准备逐帧前景遮罩；macOS 可用 Vision 初抠，其他平台也可自备遮罩。检查发丝、指尖、遮挡与标题前后关系。若下半身与背景混在一起，改用 `spill: "top"`，不要把初抠说成精修或把效果说成双目 3D。遮罩和图层含主体轮廓，勿公开私人素材。
    - V02 [人物定格出场](references/timeline.md#v02-人物定格出场)用 `freeze`。适合“人物出场介绍”“定格描边”“角色介绍卡”。先选真实动作停得住的一帧，确认角色名和资料，不把虚构资料当作演员的真实身份。用 `freeze-frame` 导出定格底图，按相同取景准备单张灰度 PNG 遮罩。检查白边、文字避让和原声停顿。卡片会增加片长，不用它填补缺失的动作。底图和 MOV 都含人物原貌，勿公开私人素材。
    - T02 [文字穿梭转场](references/timeline.md#t02-文字穿梭转场)用 `portal`。两段同步起播，第一段取四秒，第二段至少四秒。确认片名及字内的第二段主体。核对穿过实心笔画后第二段不中断、不重播，声音按两段交叉淡化。MOV 含第一段实拍，不是纯遮罩。
-3. 以绝对路径调用 `init <项目.json> <视频...> --style doodle --ratio 16:9`，或直接写一个新 JSON。使用 `preview <项目.json> --work <新目录>`。预览只取开头四秒，D04 取五秒。原视频只读；不擅自上传、下载素材、换声、加音乐或覆盖已确认版本。
+   - E01 [电影感闭幕](references/timeline.md#e01-电影感闭幕)用 `curtain`。适合“上下合幕”“片尾字里透出视频”。最后一镜取段至少四秒，确认片名和可选副标题。检查合拢处无漏缝、字内仍有实拍运动、原声连续；音效只混在末四秒。
+3. 以绝对路径调用 `init <项目.json> <视频...> --style doodle --ratio 16:9`，或直接写一个新 JSON。使用 `preview <项目.json> --work <新目录>`。默认预览开头四秒；D04 取开头五秒，E01 只取全片最后四秒。原视频只读；不擅自上传、下载素材、换声、加音乐或覆盖已确认版本。
 4. 先静音查看实际 MP4 的裁切、剪点和转场，再以正常速度带声检查节奏；放大检查笔触、标题是否完整、画面四角有没有黑边。短片有跨镜头动作时检查接触和连续性，不能用定格或拉伸补表演。保留已确认的其它部分。技术报告不代表观感通过，不能完成的检查要说清楚。
-5. G01 同时查看 comparison.mp4（全程左原片、右调色后，两边各一幅完整画面）和 preview.mp4，检查肤色、暗部纹理和高光。提供预览链接、镜头时间表和可选的透明层或对比片，**停下来等明确确认**。用户只要开场试片或透明层时到此结束。不要替用户确认。修改后另建目录重新预览。
+5. G01 同时查看 comparison.mp4（全程左原片、右调色后，两边各一幅完整画面）和 preview.mp4，检查肤色、暗部纹理和高光。提供预览链接、镜头时间表和可选的透明层或对比片，**停下来等明确确认**。用户只要试片或透明层时到此结束。不要替用户确认。修改后另建目录重新预览。
 6. 仅在用户明确确认该版并要求全片后，对同一项目与目录调用 `export <项目.json> --work <目录> --approved`。核对成片所有剪点、片尾、音画时长和音量，交付实际路径。要求改一处时不重写无关镜头。

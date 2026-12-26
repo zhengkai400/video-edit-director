@@ -1,0 +1,13 @@
+{
+  "style": "curtain",
+  "ratio": "16:9",
+  "title": "后会有期",
+  "shots": [
+    {"file": "media/shore.mp4", "in": 0, "out": 4}
+  ],
+  "curtain": {
+    "close": [0.65, 2.65],
+    "width": 0.84,
+    "subtitle": "Until we meet again"
+  }
+}

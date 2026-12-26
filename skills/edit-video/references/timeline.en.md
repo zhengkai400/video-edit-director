@@ -20,7 +20,8 @@ Save your project as UTF-8 JSON. Use absolute paths or paths relative to the pro
 - **Framing.** Set `ratio` to `16:9` (1920×1080) or `9:16` (1080×1920). The default crop is centered. If there is extra width, set `crop_x` per shot from 0 (left) through 0.5 (center) to 1 (right). Both sides of a comparison use the same framing. Check that the crop keeps your subject in view. It does not track the subject, and upscaling adds no detail. Use standard SDR footage; there is no separate HDR grading workflow.
 - **Cuts and doodles.** Choose `clean` for cuts and sound only. The `doodle` overlay covers the first four seconds without adding time. The handwritten characters 出发 (“Departure”) appear at 0–1.33 s. Broad strokes follow at 1.46–2.56 s, the mask expands at 2.56–3.49 s, and the title rises at about 3.11 s. The overlay ends at 4 s.
 - **Doodle title.** The top-level `title` controls the title at the end of the intro. It defaults to `My Vlog`; set it to `""` to hide it. For Chinese text, specify a compatible font, e.g. `"font": "fonts/your-font.ttf"`. The opening handwriting comes from `assets/strokes.svg`, not `title`. Use one path per stroke, `data-in` and `data-out` in seconds, and explicit absolute M/L/Q/C/Z commands only.
-- **Sound effects.** Add `"sfx": "pen.wav"` at the top level to mix in a local effect from time zero. D04 (up to five seconds) and V02 (up to four seconds) use gain 1.0. Other styles use up to four seconds at gain 0.5. Omit it for no extra sound. The editor does not fetch sound effects or songs.
+- **Preview.** The preview covers the first four seconds by default, the first five for D04 and only the final four for E01.
+- **Sound effects.** Set top-level `"sfx": "pen.wav"` to mix a local effect within the preview window. It starts four seconds before the end for E01 and at time zero for all other styles. D04, V02 and E01 use gain 1.0; other styles use 0.5. Omit it for no extra sound. The editor does not fetch sound effects or songs.
 - **Review.** `review.json` records input digests, source dimensions, planned duration and output hashes. If an input file, project JSON, template script or graphic changes, preview again in a new directory. These checks help avoid version mix-ups; they do not verify identity or consent.
 
 ## G01 Multiply grading
@@ -210,3 +211,28 @@ python3 skills/edit-video/scripts/edit.py preview florist.json --work work-freez
 **Timing and sound.** Count frames from zero. The first shot must have at least `N = round(at × 30)` frames. After playing N frames, the editor builds the card from frame N−1 and inserts `120 − N` frames with a matching pause in the original audio. Optional top-level `sfx` starts at time zero. This example freezes frame 59 and displays the card on frames 60–119, where the four-second preview ends. If footage remains, the full edit resumes at 4 s with frame N and its matching audio, or starts the next shot. No source frames are skipped to make room for the card.
 
 **Review the preview.** In landscape the brush stroke sits behind the portrait. In portrait the text covers the lower part of the picture. Check the outline, name and text for clipping and keep faces and hands clear. The four-second `overlay.mov` is transparent for the first N frames, then contains the entire opaque card, including the original portrait and background. It is not a text-only layer. Keep private frames and overlays offline. After changes, preview in a new directory and wait for explicit approval before exporting the full edit.
+
+## E01 Cinematic curtain
+
+`curtain` closes two black panels from the top and bottom until the moving footage shows only through the lettering. **Select at least four seconds from the last shot.** Choose bright motion near the center. The footage and its sound keep playing. There is no freeze or added time.
+
+Supply `media/shore.mp4`, save this as `ending.json` and run the preview from the repository root:
+
+```json
+{
+  "style": "curtain",
+  "ratio": "16:9",
+  "title": "后会有期",
+  "shots": [{"file": "media/shore.mp4", "in": 0, "out": 4}],
+  "curtain": {"close": [0.65, 2.65], "width": 0.84, "subtitle": "Until we meet again"}
+}
+```
+
+```sh
+python3 skills/edit-video/scripts/edit.py preview ending.json --work work-curtain
+```
+
+- **Timing:** `curtain.close` defaults to `[0.65, 2.65]`. Measure the start and finish in seconds from the beginning of the final four seconds. Start at or after 0, allow at least 0.1 s and finish by 3.9 s. For a ten-second edit, the preview covers 6–10 s and the panels close from 6.65 to 8.65 s by default.
+- **Title:** Use a nonempty single line of up to 32 characters for the top-level `title`. The default 后会有期 uses original SVG lettering when `font` is unset. For custom titles, set the top-level `font` to a local font file if needed. `curtain.width` limits the title width as a fraction of frame width (0.2–0.96, default 0.84).
+- **Subtitle:** `init --style curtain` adds an English subtitle with the default title. If writing JSON by hand, omit `curtain.subtitle` or set it to `""` to disable it. Subtitles use a local font, not the SVG. Keep to one line of up to 60 characters.
+- **Review and placement:** The preview uses the same final 120 frames and corresponding source audio as the full edit. Optional `sfx` mixes only in this window. Check that no light leaks through the center seam and that motion remains visible inside the letters. To composite manually, start the silent `overlay.mov` at the zero-based `curtain.start_frame` in `review.json` and cover only the final four seconds. It contains just black and transparency, not the source footage.

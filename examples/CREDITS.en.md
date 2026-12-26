@@ -132,3 +132,12 @@ The finished edit and GIF are not covered by the code MIT license. Images 01–2
 - Xia Tang, her occupation and preferences are fictional, not information about the performer. The mask was refined at the hair, coat and roses after a local Apple Vision pass. The blue brush and flower are drawn in code. The source shot, matte and fonts are not included.
 - Technique inspired by a user-supplied Xiaohongshu freeze-frame tutorial. No frames, stickers, voices or music from the tutorial are used. Original OpenAI Sound instrumental and Foley: camera shutter, paper, paint and key taps. The config does not bundle an audio track.
 - MP4 SHA-256: `e1f6c56c3c854d50d7b8efe7fdd9ee3deff18e3aed6b6b9afb922f4da8eb54b0`
+
+## E01 · Until We Meet Again
+
+[Four-second MP4 with sound](curtain.mp4) · [GIF](../docs/curtain.gif) · [Config](curtain.json)
+
+- Footage: [Mixkit · Waves coming to the beach](https://mixkit.co/free-stock-video/waves-coming-to-the-beach-5016/), listed under the [Mixkit Stock Video Free License](https://mixkit.co/license/#videoFree). The silent 1920×1080 source runs at 30000/1001 fps. The edit uses 0–4 s at 30 fps. The sample and GIF are not covered by the MIT code license or offered for stock redistribution.
+- Original brush lettering: [后会有期](../skills/edit-video/assets/zaijian.svg). The subtitle uses a local italic font. A single moving shot remains visible through both lines. No source video or font files are bundled.
+- Inspired by a user-provided Xiaohongshu closing-title tutorial. None of its footage, letter art, dialogue or music is used. Original piano, strings and wind were generated with OpenAI Sound and mixed to the closing point. The example config does not contain the separate audio track.
+- MP4 SHA-256: `e0fdc53782b9443c2494f196c423372f5a7b850405cbfa93055eb7302ccc1673`
