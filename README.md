@@ -10,35 +10,29 @@
 
 点击动图打开 4 秒有声 MP4。下方配置可用于自己的项目。[素材与声音来源](examples/CREDITS.md)
 
-<table width="100%">
+<table>
 <tr>
-<td width="33%" align="center" valign="top">
+<td width="240" align="center" valign="top">
 <strong>D01 · 涂鸦开场</strong><br>
-<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/departure.mp4"><img src="docs/departure.gif" width="100%" alt="出发：手写笔画逐步铺开，露出雪山公路"></a><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/departure.mp4"><img src="docs/departure.gif" width="240" height="180" alt="出发：手写笔画逐步铺开，露出雪山公路"></a><br>
 <a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/departure.mp4">出发</a> · <a href="examples/doodle.json">配置</a>
 </td>
-<td width="33%" align="center" valign="top">
+<td width="240" align="center" valign="top">
 <strong>G01 · 正片叠底</strong><br>
-<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/golden-wake.mp4"><img src="docs/golden-wake.gif" width="100%" alt="金色航迹：左边原片、右边金色调，湖面行船同步对比"></a><br>
+<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/golden-wake.mp4"><img src="docs/golden-wake.gif" width="240" height="180" alt="金色航迹：左边原片、右边金色调，湖面行船同步对比"></a><br>
 <a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/golden-wake.mp4">金色航迹</a> · <a href="examples/multiply.json">配置</a>
-</td>
-<td width="33%" align="center" valign="top">
-<strong>C01 · 原声直剪</strong><br>
-<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/straight-cut.mp4"><img src="docs/straight-cut.gif" width="100%" alt="从山到湖：时间线到达 1.4 秒时从雪山公路直切至湖面行船"></a><br>
-<a href="https://raw.githubusercontent.com/zhengkai400/video-edit-director/main/examples/straight-cut.mp4">从山到湖</a> · <a href="examples/straight-cut.json">配置</a>
 </td>
 </tr>
 </table>
 
-## 已实现的剪法
+## 剪辑技巧
 
 | 编号 | 适合什么素材 | 预览产物 |
 | --- | --- | --- |
 | **D01** `doodle` | 手写「出发」，笔画露出镜头，再铺满画面、升起片名 | 有声轨 MP4 + 透明 ProRes 4444 MOV |
 | **G01** `multiply` | 自然叠底或金色冷暖调色，适合偏灰的外景。左为原片，右为调色后 | 纯调色 MP4 + 左右对比 MP4 · [调色说明](skills/edit-video/references/timeline.md#g01-正片叠底) |
-| **C01** `clean` | 日常、口播、故事：按给定时间点取段、拼接，保留原声或逐段静音 | MP4 和剪辑记录 · [双镜头配置](examples/clean.json) |
 
-横屏 1920×1080、竖屏 1080×1920，默认居中裁切，30 fps。支持指定本地开场音效。当前不做自动找高光、主体跟踪或语音识别。小窗动图为裁切预览，C01 的时间线只在动图中显示。完整画幅及声音请看 MP4。
+横屏 1920×1080、竖屏 1080×1920，默认居中裁切，30 fps。支持指定本地开场音效。当前不做自动找高光、主体跟踪或语音识别。小窗为裁切预览。完整画幅及声音请看 MP4。
 
 ## 直接试用
 
@@ -48,10 +42,10 @@
 python3 -m pip install -r skills/edit-video/requirements.txt
 python3 skills/edit-video/scripts/edit.py doctor
 python3 skills/edit-video/scripts/edit.py styles
-python3 skills/edit-video/scripts/edit.py preview examples/straight-cut.json --work work-demo
+python3 skills/edit-video/scripts/edit.py preview examples/first-run.json --work work-demo
 ```
 
-打开 **work-demo/preview.mp4**。这就是 C01《从山到湖》：先取《出发》最后 1.4 秒，再接《金色航迹》最后 2.6 秒，保留两段原声。输入均来自仓库，无需另找素材。
+打开 **work-demo/preview.mp4**。自检示例使用仓库已有的《出发》样片，按原顺序拼回两段画面，检查剪点和声音，无需另找素材。
 
 **换成你的视频：** 把一段不少于四秒的横屏视频放在 `media/travel.mp4`，执行：
 
@@ -97,7 +91,7 @@ python3 skills/edit-video/scripts/edit.py export trip.json --work work-v1 --appr
 
 > 用 $edit-video 剪这两条旅行视频。第一条取 2 到 7 秒，第二条取 0 到 3 秒。横屏，D01，片名改为 On the Road。保留现场声，先给我看四秒。
 
-> 用 $edit-video 做 C01 竖屏直剪。保留采访第一段的原声，第二段静音，先告诉我裁切会不会挡住人脸。
+> 用 $edit-video 把这两段采访竖屏拼接，第一段保留原声，第二段静音。先告诉我裁切会不会挡住人脸。
 
 > 用 $edit-video 给湖面视频试 G01 的 golden 金色调，强度 0.95，保留原声，先看同一帧的颜色变化和四秒对比。
 
